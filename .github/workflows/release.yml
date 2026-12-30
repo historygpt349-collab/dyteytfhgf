@@ -1,0 +1,74 @@
+name: Release Fluffy Pilot APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.1)'
+        required: true
+        default: 'v1.1'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Ensure debug signing keystore exists
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=FluffyPilot,O=PHONK FX,C=IN"
+          fi
+
+      - name: Build Fluffy Pilot v1.1 APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Prepare release artifacts & SHA-256 checksum
+        id: prep
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          mkdir -p release-assets
+          cp app/build/outputs/apk/debug/app-debug.apk "release-assets/FluffyPilot-${TAG}.apk"
+          if [ -f docs/media/fluffy-pilot-setup-v1.1.mp4 ]; then
+            cp docs/media/fluffy-pilot-setup-v1.1.mp4 "release-assets/FluffyPilot-Setup-Video-${TAG}.mp4"
+          fi
+          (cd release-assets && sha256sum * > SHA256SUMS.txt)
+          ls -lh release-assets/
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.prep.outputs.tag }}
+          name: "Fluffy Pilot ${{ steps.prep.outputs.tag }} — Blood-Dark & Ultra-Cute Edition"
+          body_path: RELEASE_NOTES_v1.1.md
+          draft: false
+          prerelease: false
+          files: |
+            release-assets/FluffyPilot-*.apk
+            release-assets/FluffyPilot-Setup-Video-*.mp4
+            release-assets/SHA256SUMS.txt

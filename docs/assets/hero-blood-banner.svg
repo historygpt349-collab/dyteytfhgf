@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="100%" height="360">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="48%" r="68%">
+      <stop offset="0%" stop-color="#3b050b"/>
+      <stop offset="48%" stop-color="#140204"/>
+      <stop offset="100%" stop-color="#050102"/>
+    </radialGradient>
+    <linearGradient id="bloodGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4a000a"/>
+      <stop offset="55%" stop-color="#b8001f"/>
+      <stop offset="100%" stop-color="#ff1744"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff">
+        <animate attributeName="stop-color" values="#ffffff;#ffd6de;#ffffff;#ff3358;#ffffff" dur="5s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="50%" stop-color="#ff1744">
+        <animate attributeName="stop-color" values="#ff1744;#ff4f70;#d50026;#ff1744" dur="3.6s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="14" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M 44 0 L 0 0 0 44" fill="none" stroke="#ff1744" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="360" rx="22" fill="url(#bgGlow)"/>
+  <rect width="1200" height="360" rx="22" fill="url(#grid)"/>
+
+  <!-- Sweeping crimson scanline -->
+  <rect x="0" y="0" width="1200" height="4" fill="#ff1744" opacity="0.55" filter="url(#glow)">
+    <animate attributeName="y" values="-10;370;-10" dur="6s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.15;0.75;0.15" dur="3s" repeatCount="indefinite"/>
+  </rect>
+
+  <!-- Animated liquid blood drips from top edge -->
+  <path d="M0,0 L1200,0 L1200,26 Q1140,42 1090,22 Q1035,6 980,34 Q920,56 870,22 Q815,8 765,30 Q710,50 655,20 Q595,6 540,38 Q480,62 425,22 Q365,6 315,32 Q255,54 205,22 Q150,8 95,30 Q45,50 0,24 Z" fill="url(#bloodGrad)" opacity="0.92">
+    <animate attributeName="d" dur="4.8s" repeatCount="indefinite"
+      values="M0,0 L1200,0 L1200,26 Q1140,42 1090,22 Q1035,6 980,34 Q920,56 870,22 Q815,8 765,30 Q710,50 655,20 Q595,6 540,38 Q480,62 425,22 Q365,6 315,32 Q255,54 205,22 Q150,8 95,30 Q45,50 0,24 Z;
+              M0,0 L1200,0 L1200,32 Q1140,22 1090,46 Q1035,16 980,22 Q920,76 870,28 Q815,18 765,44 Q710,22 655,34 Q595,18 540,56 Q480,30 425,38 Q365,18 315,48 Q255,24 205,36 Q150,18 95,46 Q45,26 0,32 Z;
+              M0,0 L1200,0 L1200,26 Q1140,42 1090,22 Q1035,6 980,34 Q920,56 870,22 Q815,8 765,30 Q710,50 655,20 Q595,6 540,38 Q480,62 425,22 Q365,6 315,32 Q255,54 205,22 Q150,8 95,30 Q45,50 0,24 Z"/>
+  </path>
+
+  <!-- Falling blood drops -->
+  <g fill="#ff1744" filter="url(#glow)">
+    <path d="M160,26 C160,26 167,38 167,44 A7,7 0 1,1 153,44 C153,38 160,26 160,26 Z">
+      <animateTransform attributeName="transform" type="translate" values="0,0;0,315" dur="3.4s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.95;0.9;0" dur="3.4s" repeatCount="indefinite"/>
+    </path>
+    <path d="M475,30 C475,30 481,40 481,45 A6,6 0 1,1 469,45 C469,40 475,30 475,30 Z">
+      <animateTransform attributeName="transform" type="translate" values="0,0;0,320" dur="4.2s" begin="1.1s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;0.9;0" dur="4.2s" begin="1.1s" repeatCount="indefinite"/>
+    </path>
+    <path d="M740,24 C740,24 748,37 748,43 A8,8 0 1,1 732,43 C732,37 740,24 740,24 Z">
+      <animateTransform attributeName="transform" type="translate" values="0,0;0,325" dur="3.8s" begin="0.5s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.9;0.85;0" dur="3.8s" begin="0.5s" repeatCount="indefinite"/>
+    </path>
+    <path d="M1030,28 C1030,28 1036,38 1036,43 A6,6 0 1,1 1024,43 C1024,38 1030,28 1030,28 Z">
+      <animateTransform attributeName="transform" type="translate" values="0,0;0,315" dur="4.6s" begin="1.9s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;0.95;0" dur="4.6s" begin="1.9s" repeatCount="indefinite"/>
+    </path>
+  </g>
+
+  <!-- Floating crimson embers rising -->
+  <g fill="#ff3b5c">
+    <circle cx="110" cy="340" r="2.5"><animate attributeName="cy" values="350;40" dur="5.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="5.2s" repeatCount="indefinite"/></circle>
+    <circle cx="290" cy="350" r="2"><animate attributeName="cy" values="355;60" dur="4.4s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.85;0" dur="4.4s" begin="0.8s" repeatCount="indefinite"/></circle>
+    <circle cx="620" cy="350" r="3"><animate attributeName="cy" values="360;30" dur="6.1s" begin="0.3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.9;0" dur="6.1s" begin="0.3s" repeatCount="indefinite"/></circle>
+    <circle cx="885" cy="350" r="2.2"><animate attributeName="cy" values="355;50" dur="4.9s" begin="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="4.9s" begin="1.4s" repeatCount="indefinite"/></circle>
+    <circle cx="1095" cy="350" r="2.8"><animate attributeName="cy" values="360;45" dur="5.5s" begin="2.1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.85;0" dur="5.5s" begin="2.1s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <!-- Outer neon border -->
+  <rect x="3" y="3" width="1194" height="354" rx="20" fill="none" stroke="#ff1744" stroke-width="2" opacity="0.6">
+    <animate attributeName="opacity" values="0.35;0.95;0.35" dur="3.2s" repeatCount="indefinite"/>
+  </rect>
+
+  <!-- Center glowing halo ring -->
+  <circle cx="600" cy="175" r="145" fill="none" stroke="#ff1744" stroke-width="1.5" stroke-dasharray="14 10" opacity="0.28" filter="url(#softGlow)">
+    <animateTransform attributeName="transform" type="rotate" from="0 600 175" to="360 600 175" dur="22s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Top pill badge -->
+  <g transform="translate(465, 68)">
+    <rect width="270" height="30" rx="15" fill="#1e0307" stroke="#ff1744" stroke-width="1.4"/>
+    <circle cx="20" cy="15" r="4.5" fill="#ff1744" filter="url(#glow)">
+      <animate attributeName="opacity" values="1;0.2;1" dur="1.1s" repeatCount="indefinite"/>
+    </circle>
+    <text x="143" y="19.5" text-anchor="middle" fill="#ffccd5" font-family="DejaVu Sans Mono, monospace" font-size="12" font-weight="700" letter-spacing="2">RELEASE v1.1 · LIVE</text>
+  </g>
+
+  <!-- Main Glitching Title -->
+  <g filter="url(#glow)">
+    <!-- Red glitch echo -->
+    <text x="600" y="182" text-anchor="middle" fill="#ff1744" opacity="0.45" font-family="DejaVu Sans, Arial, sans-serif" font-size="78" font-weight="900" letter-spacing="6">
+      FLUFFY PILOT
+      <animate attributeName="x" values="600;600;605;596;600;600;600" dur="3.5s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;0;0.75;0.55;0;0;0" dur="3.5s" repeatCount="indefinite"/>
+    </text>
+    <!-- Primary title -->
+    <text x="600" y="182" text-anchor="middle" fill="url(#titleGrad)" font-family="DejaVu Sans, Arial, sans-serif" font-size="78" font-weight="900" letter-spacing="6">
+      FLUFFY PILOT
+    </text>
+  </g>
+
+  <!-- Subtitle contrast tagline -->
+  <text x="600" y="226" text-anchor="middle" fill="#ffd6de" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="2.5">
+    LOOKS ULTRA-CUTE.  <tspan fill="#ff1744">EXECUTES DEAD-SERIOUS.</tspan>
+  </text>
+
+  <text x="600" y="256" text-anchor="middle" fill="#b88a92" font-family="DejaVu Sans Mono, monospace" font-size="13.5" letter-spacing="2">
+    REAL-TIME GEMINI VOICE AGENT  ·  ROOT &amp; NON-ROOT  ·  BY PHONK FX
+  </text>
+
+  <!-- Animated Heartbeat / Blood EKG Waveform -->
+  <path d="M90,308 L340,308 L370,295 L392,324 L418,266 L444,336 L470,292 L492,308 L708,308 L730,292 L756,336 L782,266 L808,324 L830,295 L860,308 L1110,308"
+        fill="none" stroke="#ff1744" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"
+        stroke-dasharray="140 900">
+    <animate attributeName="stroke-dashoffset" from="1040" to="-140" dur="2.6s" repeatCount="indefinite"/>
+  </path>
+  <line x1="90" y1="308" x2="1110" y2="308" stroke="#ff1744" stroke-opacity="0.22" stroke-width="1.5"/>
+</svg>

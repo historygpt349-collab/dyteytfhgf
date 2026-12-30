@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 190" width="100%" height="190">
+  <defs>
+    <linearGradient id="devBg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0b0103"/>
+      <stop offset="50%" stop-color="#28040a"/>
+      <stop offset="100%" stop-color="#0b0103"/>
+    </linearGradient>
+    <filter id="devGlow" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="2" y="2" width="1196" height="186" rx="20" fill="url(#devBg)" stroke="#ff1744" stroke-width="2" opacity="0.88"/>
+
+  <!-- Animated Phonk Equalizer Bars (Left & Right) -->
+  <g fill="#ff1744" opacity="0.72">
+    <rect x="42" y="65" width="8" height="60" rx="4"><animate attributeName="height" values="20;90;30;75;20" dur="1.1s" repeatCount="indefinite"/><animate attributeName="y" values="85;50;80;57;85" dur="1.1s" repeatCount="indefinite"/></rect>
+    <rect x="58" y="65" width="8" height="60" rx="4"><animate attributeName="height" values="70;24;96;32;70" dur="0.9s" repeatCount="indefinite"/><animate attributeName="y" values="60;83;47;79;60" dur="0.9s" repeatCount="indefinite"/></rect>
+    <rect x="74" y="65" width="8" height="60" rx="4"><animate attributeName="height" values="35;80;22;60;35" dur="1.25s" repeatCount="indefinite"/><animate attributeName="y" values="77;55;84;65;77" dur="1.25s" repeatCount="indefinite"/></rect>
+    <rect x="90" y="65" width="8" height="60" rx="4"><animate attributeName="height" values="56;18;84;40;56" dur="1.0s" repeatCount="indefinite"/><animate attributeName="y" values="67;86;53;75;67" dur="1.0s" repeatCount="indefinite"/></rect>
+
+    <rect x="1102" y="65" width="8" height="60" rx="4"><animate attributeName="height" values="50;94;28;70;50" dur="1.0s" repeatCount="indefinite"/><animate attributeName="y" values="70;48;81;60;70" dur="1.0s" repeatCount="indefinite"/></rect>
+    <rect x="1118" y="65" width="8" height="60" rx="4"><animate attributeName="height" values="82;26;68;92;82" dur="1.2s" repeatCount="indefinite"/><animate attributeName="y" values="54;82;61;49;54" dur="1.2s" repeatCount="indefinite"/></rect>
+    <rect x="1134" y="65" width="8" height="60" rx="4"><animate attributeName="height" values="28;72;92;24;28" dur="0.95s" repeatCount="indefinite"/><animate attributeName="y" values="81;59;49;83;81" dur="0.95s" repeatCount="indefinite"/></rect>
+    <rect x="1150" y="65" width="8" height="60" rx="4"><animate attributeName="height" values="62;20;78;36;62" dur="1.15s" repeatCount="indefinite"/><animate attributeName="y" values="64;85;56;77;64" dur="1.15s" repeatCount="indefinite"/></rect>
+  </g>
+
+  <text x="600" y="54" text-anchor="middle" fill="#ff4d6d" font-family="DejaVu Sans Mono, monospace" font-size="13" font-weight="700" letter-spacing="3">BUILT BY</text>
+  <text x="600" y="106" text-anchor="middle" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="44" font-weight="900" letter-spacing="5" filter="url(#devGlow)">
+    PHONK FX
+  </text>
+  <text x="600" y="138" text-anchor="middle" fill="#ffccd5" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="1.5">
+    Mayank Vishwakarma  ·  AI Developer
+  </text>
+  <text x="600" y="166" text-anchor="middle" fill="#b88a92" font-family="DejaVu Sans Mono, monospace" font-size="12.5" letter-spacing="1.6">
+    AVAILABLE FOR CUSTOM WEBSITES &amp; AI APPS · PRIVATE WHATSAPP CHAT BELOW
+  </text>
+</svg>

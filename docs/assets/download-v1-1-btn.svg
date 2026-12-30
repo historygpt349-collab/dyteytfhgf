@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 148" width="100%" height="148">
+  <defs>
+    <linearGradient id="btnBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#35030b"/>
+      <stop offset="50%" stop-color="#8b001c"/>
+      <stop offset="100%" stop-color="#220106"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff1744" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ff1744" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="btnGlow" x="-15%" y="-35%" width="130%" height="170%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="btnClip">
+      <rect x="60" y="22" width="840" height="104" rx="22"/>
+    </clipPath>
+  </defs>
+
+  <rect width="960" height="148" fill="transparent"/>
+
+  <!-- Pulsing outer shadow halo -->
+  <rect x="56" y="18" width="848" height="112" rx="26" fill="none" stroke="#ff1744" stroke-width="2.5" opacity="0.5" filter="url(#btnGlow)">
+    <animate attributeName="opacity" values="0.25;0.95;0.25" dur="2s" repeatCount="indefinite"/>
+  </rect>
+
+  <!-- Main button body -->
+  <rect x="60" y="22" width="840" height="104" rx="22" fill="url(#btnBg)" stroke="#ff1744" stroke-width="2.4"/>
+
+  <!-- Moving light shine sweep -->
+  <g clip-path="url(#btnClip)">
+    <rect x="-260" y="22" width="240" height="104" fill="url(#shine)" transform="skewX(-24)">
+      <animate attributeName="x" values="-280;1100" dur="2.6s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+
+  <!-- Corner crimson targeting brackets -->
+  <path d="M84,48 L84,36 L104,36 M856,36 L876,36 L876,48 M84,100 L84,112 L104,112 M856,112 L876,112 L876,100" fill="none" stroke="#ff6b86" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Animated bouncing download icon -->
+  <g transform="translate(150, 74)" filter="url(#btnGlow)">
+    <circle cx="0" cy="0" r="28" fill="#180205" stroke="#ff1744" stroke-width="2"/>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0,-4;0,5;0,-4" dur="1.2s" repeatCount="indefinite"/>
+      <path d="M0,-12 L0,8 M-9,0 L0,9 L9,0" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <line x1="-11" y1="14" x2="11" y2="14" stroke="#ff1744" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Button text -->
+  <text x="515" y="68" text-anchor="middle" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="31" font-weight="900" letter-spacing="3" filter="url(#btnGlow)">
+    DOWNLOAD FLUFFY PILOT v1.1 APK
+  </text>
+  <text x="515" y="99" text-anchor="middle" fill="#ffccd5" font-family="DejaVu Sans Mono, monospace" font-size="14" letter-spacing="1.8">
+    GITHUB RELEASES &amp; PACKAGES  ·  ANDROID 12+  ·  NO API KEY INSIDE
+  </text>
+
+  <!-- Pulsing live dot -->
+  <circle cx="835" cy="74" r="7" fill="#ff1744" filter="url(#btnGlow)">
+    <animate attributeName="r" values="5;9;5" dur="1.4s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="1;0.4;1" dur="1.4s" repeatCount="indefinite"/>
+  </circle>
+</svg>
