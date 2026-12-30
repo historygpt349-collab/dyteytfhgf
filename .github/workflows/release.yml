@@ -30,7 +30,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Ensure debug signing keystore exists
+      - name: Ensure signing keystore exists
         run: |
           if [ ! -f debug.keystore ]; then
             keytool -genkeypair -v \
@@ -47,7 +47,7 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleDebug --no-daemon
 
-      - name: Prepare release artifacts & SHA-256 checksum
+      - name: Collect release artifacts & SHA-256
         id: prep
         run: |
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
@@ -57,6 +57,7 @@ jobs:
           if [ -f docs/media/fluffy-pilot-setup-v1.1.mp4 ]; then
             cp docs/media/fluffy-pilot-setup-v1.1.mp4 "release-assets/FluffyPilot-Setup-Video-${TAG}.mp4"
           fi
+          cp docs/wallpapers/*.png release-assets/ 2>/dev/null || true
           (cd release-assets && sha256sum * > SHA256SUMS.txt)
           ls -lh release-assets/
 
@@ -64,11 +65,12 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.prep.outputs.tag }}
-          name: "Fluffy Pilot ${{ steps.prep.outputs.tag }} — Blood-Dark & Ultra-Cute Edition"
+          name: "Fluffy Pilot ${{ steps.prep.outputs.tag }} — New Year 2027 Blood-Dark Edition"
           body_path: RELEASE_NOTES_v1.1.md
           draft: false
           prerelease: false
           files: |
             release-assets/FluffyPilot-*.apk
             release-assets/FluffyPilot-Setup-Video-*.mp4
+            release-assets/*.png
             release-assets/SHA256SUMS.txt

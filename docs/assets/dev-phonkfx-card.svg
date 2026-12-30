@@ -1,38 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 190" width="100%" height="190">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 225" width="100%" height="225">
   <defs>
     <linearGradient id="devBg" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#0b0103"/>
-      <stop offset="50%" stop-color="#28040a"/>
-      <stop offset="100%" stop-color="#0b0103"/>
+      <stop offset="0%" stop-color="#050001"/>
+      <stop offset="50%" stop-color="#2b0007"/>
+      <stop offset="100%" stop-color="#050001"/>
     </linearGradient>
     <filter id="devGlow" x="-20%" y="-40%" width="140%" height="180%">
-      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feGaussianBlur stdDeviation="5.5" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
-  <rect x="2" y="2" width="1196" height="186" rx="20" fill="url(#devBg)" stroke="#ff1744" stroke-width="2" opacity="0.88"/>
+  <rect x="2" y="2" width="1196" height="221" rx="20" fill="url(#devBg)" stroke="#ff002b" stroke-width="2.4"/>
 
-  <!-- Animated Phonk Equalizer Bars (Left & Right) -->
-  <g fill="#ff1744" opacity="0.72">
-    <rect x="42" y="65" width="8" height="60" rx="4"><animate attributeName="height" values="20;90;30;75;20" dur="1.1s" repeatCount="indefinite"/><animate attributeName="y" values="85;50;80;57;85" dur="1.1s" repeatCount="indefinite"/></rect>
-    <rect x="58" y="65" width="8" height="60" rx="4"><animate attributeName="height" values="70;24;96;32;70" dur="0.9s" repeatCount="indefinite"/><animate attributeName="y" values="60;83;47;79;60" dur="0.9s" repeatCount="indefinite"/></rect>
-    <rect x="74" y="65" width="8" height="60" rx="4"><animate attributeName="height" values="35;80;22;60;35" dur="1.25s" repeatCount="indefinite"/><animate attributeName="y" values="77;55;84;65;77" dur="1.25s" repeatCount="indefinite"/></rect>
-    <rect x="90" y="65" width="8" height="60" rx="4"><animate attributeName="height" values="56;18;84;40;56" dur="1.0s" repeatCount="indefinite"/><animate attributeName="y" values="67;86;53;75;67" dur="1.0s" repeatCount="indefinite"/></rect>
+  <!-- Phonk Crimson Equalizers -->
+  <g fill="#ff002b" filter="url(#devGlow)">
+    <rect x="42" y="75" width="9" height="75" rx="4"><animate attributeName="height" values="24;110;32;90;24" dur="1.0s" repeatCount="indefinite"/><animate attributeName="y" values="100;57;96;67;100" dur="1.0s" repeatCount="indefinite"/></rect>
+    <rect x="60" y="75" width="9" height="75" rx="4"><animate attributeName="height" values="80;28;116;36;80" dur="0.85s" repeatCount="indefinite"/><animate attributeName="y" values="72;98;54;94;72" dur="0.85s" repeatCount="indefinite"/></rect>
+    <rect x="78" y="75" width="9" height="75" rx="4"><animate attributeName="height" values="40;95;24;70;40" dur="1.2s" repeatCount="indefinite"/><animate attributeName="y" values="92;65;100;77;92" dur="1.2s" repeatCount="indefinite"/></rect>
+    <rect x="96" y="75" width="9" height="75" rx="4"><animate attributeName="height" values="64;20;98;44;64" dur="0.95s" repeatCount="indefinite"/><animate attributeName="y" values="80;102;63;90;80" dur="0.95s" repeatCount="indefinite"/></rect>
 
-    <rect x="1102" y="65" width="8" height="60" rx="4"><animate attributeName="height" values="50;94;28;70;50" dur="1.0s" repeatCount="indefinite"/><animate attributeName="y" values="70;48;81;60;70" dur="1.0s" repeatCount="indefinite"/></rect>
-    <rect x="1118" y="65" width="8" height="60" rx="4"><animate attributeName="height" values="82;26;68;92;82" dur="1.2s" repeatCount="indefinite"/><animate attributeName="y" values="54;82;61;49;54" dur="1.2s" repeatCount="indefinite"/></rect>
-    <rect x="1134" y="65" width="8" height="60" rx="4"><animate attributeName="height" values="28;72;92;24;28" dur="0.95s" repeatCount="indefinite"/><animate attributeName="y" values="81;59;49;83;81" dur="0.95s" repeatCount="indefinite"/></rect>
-    <rect x="1150" y="65" width="8" height="60" rx="4"><animate attributeName="height" values="62;20;78;36;62" dur="1.15s" repeatCount="indefinite"/><animate attributeName="y" values="64;85;56;77;64" dur="1.15s" repeatCount="indefinite"/></rect>
+    <rect x="1095" y="75" width="9" height="75" rx="4"><animate attributeName="height" values="60;112;30;82;60" dur="0.95s" repeatCount="indefinite"/><animate attributeName="y" values="82;56;97;71;82" dur="0.95s" repeatCount="indefinite"/></rect>
+    <rect x="1113" y="75" width="9" height="75" rx="4"><animate attributeName="height" values="92;30;74;110;92" dur="1.15s" repeatCount="indefinite"/><animate attributeName="y" values="66;97;75;57;66" dur="1.15s" repeatCount="indefinite"/></rect>
+    <rect x="1131" y="75" width="9" height="75" rx="4"><animate attributeName="height" values="32;88;112;26;32" dur="0.9s" repeatCount="indefinite"/><animate attributeName="y" values="96;68;56;99;96" dur="0.9s" repeatCount="indefinite"/></rect>
+    <rect x="1149" y="75" width="9" height="75" rx="4"><animate attributeName="height" values="72;22;90;42;72" dur="1.1s" repeatCount="indefinite"/><animate attributeName="y" values="76;101;67;91;76" dur="1.1s" repeatCount="indefinite"/></rect>
   </g>
 
-  <text x="600" y="54" text-anchor="middle" fill="#ff4d6d" font-family="DejaVu Sans Mono, monospace" font-size="13" font-weight="700" letter-spacing="3">BUILT BY</text>
-  <text x="600" y="106" text-anchor="middle" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="44" font-weight="900" letter-spacing="5" filter="url(#devGlow)">
+  <text x="600" y="54" text-anchor="middle" fill="#ff3355" font-family="DejaVu Sans Mono, monospace" font-size="13.5" font-weight="700" letter-spacing="3.5">SOLO DEVELOPER</text>
+  <text x="600" y="108" text-anchor="middle" fill="#ffccd5" font-family="DejaVu Sans, Arial, sans-serif" font-size="48" font-weight="900" letter-spacing="6" filter="url(#devGlow)">
     PHONK FX
   </text>
-  <text x="600" y="138" text-anchor="middle" fill="#ffccd5" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="1.5">
-    Mayank Vishwakarma  ·  AI Developer
+  <text x="600" y="142" text-anchor="middle" fill="#ff6680" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="2">
+    Mayank Vishwakarma  ·  Independent Developer
   </text>
-  <text x="600" y="166" text-anchor="middle" fill="#b88a92" font-family="DejaVu Sans Mono, monospace" font-size="12.5" letter-spacing="1.6">
-    AVAILABLE FOR CUSTOM WEBSITES &amp; AI APPS · PRIVATE WHATSAPP CHAT BELOW
+  <rect x="330" y="162" width="540" height="36" rx="18" fill="#170004" stroke="#ff002b" stroke-width="1.4"/>
+  <text x="600" y="185" text-anchor="middle" fill="#ff99aa" font-family="DejaVu Sans Mono, monospace" font-size="13" font-weight="700" letter-spacing="1.2">
+    DELL LAPTOP  ·  8 GB RAM  ·  4 GB OLD INTEL GPU
   </text>
 </svg>

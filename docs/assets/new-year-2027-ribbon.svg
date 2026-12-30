@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 110" width="100%" height="110">
+  <defs>
+    <linearGradient id="nyBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#050001"/>
+      <stop offset="50%" stop-color="#3a0009"/>
+      <stop offset="100%" stop-color="#050001"/>
+    </linearGradient>
+    <filter id="nyGlow" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="2" y="2" width="1196" height="106" rx="18" fill="url(#nyBar)" stroke="#ff002b" stroke-width="2"/>
+  <g fill="#ff002b" filter="url(#nyGlow)">
+    <circle cx="120" cy="55" r="5"><animate attributeName="r" values="3;9;3" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.3;1;0.3" dur="1.4s" repeatCount="indefinite"/></circle>
+    <circle cx="180" cy="34" r="4"><animate attributeName="r" values="2;7;2" dur="1.8s" begin="0.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.2;1;0.2" dur="1.8s" begin="0.4s" repeatCount="indefinite"/></circle>
+    <circle cx="1020" cy="36" r="4"><animate attributeName="r" values="2;7;2" dur="1.6s" begin="0.7s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.2;1;0.2" dur="1.6s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="1080" cy="55" r="5"><animate attributeName="r" values="3;9;3" dur="1.3s" begin="0.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.3;1;0.3" dur="1.3s" begin="0.2s" repeatCount="indefinite"/></circle>
+  </g>
+  <text x="600" y="50" text-anchor="middle" fill="#ff002b" font-family="DejaVu Sans Mono, monospace" font-size="14" font-weight="700" letter-spacing="4" filter="url(#nyGlow)">
+    ★  SPECIAL DROP  ★
+  </text>
+  <text x="600" y="84" text-anchor="middle" fill="#ffccd5" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" font-weight="900" letter-spacing="4" filter="url(#nyGlow)">
+    WELCOME <tspan fill="#ff002b">2027</tspan> · BLOOD-DARK EDITION
+  </text>
+</svg>
