@@ -1,0 +1,22 @@
+<resources>
+    <item type="id" name="pip_entries" />
+    <item type="id" name="pip_choose_assistant" />
+    <item type="id" name="pip_tile_add" />
+    <string name="quick_tile">Ask Pip</string>
+    <string name="assistant_disclosure">The optional assistant gesture opens Pip. Screen controls use Accessibility. To share visible text and controls with your model, enable Agent mode separately.</string>
+    <string name="assistant_unavailable">Choose Fluffy Pilot under Settings › Default apps › Digital assistant.</string>
+    <string name="quick_description">Ask Pip over your current app</string>
+    <string name="pip_entries">Open Pip anywhere</string>
+    <string name="pip_entries_detail">Quick Settings, gestures and shortcuts</string>
+    <string name="pip_entries_intro">Keep your app open and ask Pip right there. Tap the mic when you want to speak.</string>
+    <string name="pip_tile">Quick Settings</string>
+    <string name="pip_tile_help">Swipe down twice, tap Edit and drag Ask Pip into your tiles.</string>
+    <string name="pip_tile_add">Add Ask Pip</string>
+    <string name="pip_tile_added">Ask Pip added</string>
+    <string name="pip_gesture">Assistant gesture</string>
+    <string name="pip_gesture_help">With Fluffy Pilot as your default digital assistant, your phone’s assistant gesture opens Pip.</string>
+    <string name="pip_choose_assistant">Choose assistant</string>
+    <string name="pip_change_assistant">Fluffy Pilot selected · Change</string>
+    <string name="pip_shortcuts">Home screen</string>
+    <string name="pip_shortcuts_help">Touch and hold the Fluffy Pilot icon, then choose Ask Pip or Settings. Drag a shortcut onto your Home screen to keep it there.</string>
+</resources>

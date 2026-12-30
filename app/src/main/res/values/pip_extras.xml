@@ -1,0 +1,150 @@
+<resources>
+    <item type="id" name="setup_video_button" />
+    <item type="id" name="setup_video_action" />
+    <item type="id" name="camera_snap_button" />
+    <item type="id" name="voice_style_picker" />
+    <item type="id" name="voice_test_button" />
+    <item type="id" name="gemini_tts_toggle" />
+    <item type="id" name="root_mode_toggle" />
+    <item type="id" name="camera_permission_button" />
+
+    <!-- Cute Gemini Voice -->
+    <string name="voice_section_title">Ultra-cute voice</string>
+    <string name="voice_style_title">Voice style</string>
+    <string name="voice_style_ultra_cute">Ultra Cute (Leda) · Adorable &amp; bright</string>
+    <string name="voice_style_sweet">Sweet &amp; Warm (Aoede)</string>
+    <string name="voice_style_bubbly">Bubbly &amp; Fast (Zephyr)</string>
+    <string name="voice_style_gentle">Soft &amp; Gentle (Kore)</string>
+    <string name="voice_gemini_tts">Gemini real cute voice</string>
+    <string name="voice_gemini_tts_detail">Uses Gemini live audio (gemini-2.5-flash-preview-tts) with instant cute voice fallback when offline.</string>
+    <string name="voice_test_title">Test cute voice</string>
+    <string name="voice_test_detail">Tap to hear your selected voice right now</string>
+    <string name="voice_test_phrase">Hi! Main Pip hoon, tumhari ultra-cute assistant! Bolo, aaj kya fast kaam karoon?</string>
+
+    <!-- Non-Root & Root Access -->
+    <string name="access_mode_section">Device access mode</string>
+    <string name="access_mode_title">Root &amp; Non-Root engine</string>
+    <string name="access_mode_non_root">Non-Root Full Access active (Accessibility + Intents + Camera2)</string>
+    <string name="access_mode_root_available">Root detected! Tap to enable instant su super access.</string>
+    <string name="access_mode_root_active">Root Super Access active (instant shell + full system control)</string>
+    <string name="access_mode_root_denied">No root (su) detected. Non-Root Full Access stays active seamlessly.</string>
+    <string name="camera_perm_title">Camera access</string>
+    <string name="camera_perm_on">Allowed · Front &amp; rear selfie ready</string>
+    <string name="camera_perm_hint">Optional · Tap to allow instant camera selfies</string>
+
+    <!-- Direct Camera Selfie -->
+    <string name="camera_front_title">Front Camera Selfie</string>
+    <string name="camera_back_title">Camera Photo</string>
+    <string name="camera_switch">Switch camera</string>
+    <string name="camera_preparing">Opening camera…</string>
+    <string name="camera_ready">Ready! Tap Click Photo.</string>
+    <string name="camera_smile">Smile! Capturing selfie…</string>
+    <string name="camera_capturing">Clicking photo…</string>
+    <string name="camera_saved">Saved to Pictures / Fluffy Pilot!</string>
+    <string name="camera_saved_spoken">Yay! Selfie click ho gayi aur gallery mein save kar di hai!</string>
+    <string name="camera_save_failed">Could not save photo. Try again.</string>
+    <string name="camera_snap">Click Photo</string>
+    <string name="camera_open_gallery">View</string>
+    <string name="camera_retake">Retake</string>
+    <string name="camera_saved_preview">Captured photo preview</string>
+    <string name="camera_permission_needed">Allow Camera permission to click your photo automatically.</string>
+    <string name="camera_permission_denied">Camera permission denied. Enable it in Settings to click selfies.</string>
+    <string name="camera_unavailable">Camera is unavailable right now.</string>
+
+    <!-- Fast-Path Confirmations -->
+    <string name="fast_selfie_opening">Front camera khol rahi hoon, smile karo!</string>
+    <string name="fast_back_photo_opening">Back camera khol rahi hoon, photo click karne ke liye ready!</string>
+    <string name="fast_whatsapp_ready">WhatsApp khol diya! Message ready hai: %1$s</string>
+    <string name="fast_whatsapp_opened">WhatsApp khol diya!</string>
+    <string name="fast_whatsapp_missing">WhatsApp is phone par installed nahi mila.</string>
+    <string name="fast_torch_on">Torch on kar di!</string>
+    <string name="fast_torch_off">Torch off kar di!</string>
+    <string name="fast_volume_up">Volume badha diya!</string>
+    <string name="fast_volume_down">Volume kam kar diya!</string>
+    <string name="fast_volume_muted">Phone mute kar diya!</string>
+    <string name="fast_wifi_on">Wi-Fi on kar diya!</string>
+    <string name="fast_wifi_off">Wi-Fi off kar diya!</string>
+    <string name="fast_wifi_panel">Wi-Fi panel khol diya!</string>
+    <string name="fast_bt_on">Bluetooth on kar diya!</string>
+    <string name="fast_bt_off">Bluetooth off kar diya!</string>
+    <string name="fast_bt_panel">Bluetooth settings khol di!</string>
+
+    <!-- Setup Video Walkthrough -->
+    <string name="check_setup_video">Check the setup video</string>
+    <string name="check_setup_video_detail">Full 9-step animated guide with voice narration</string>
+    <string name="setup_video_title">Full Setup Video</string>
+    <string name="setup_video_opening">Poora detailed setup video khol rahi hoon!</string>
+    <string name="sv_sound_on">Sound On</string>
+    <string name="sv_sound_off">Muted</string>
+    <string name="sv_prev">Prev</string>
+    <string name="sv_next">Next</string>
+    <string name="sv_play_pause">Play or pause setup video</string>
+    <string name="sv_voice_bundled">Voice: Gemini Leda (Built-in)</string>
+    <string name="sv_voice_live">Voice: Gemini Leda (Live Key)</string>
+    <string name="sv_voice_device">Voice: Cute Local (Add Gemini key for Leda)</string>
+    <string name="sv_steps_heading">Jump to step</string>
+    <string name="sv_replay">Replay</string>
+
+    <string name="sv_ch1_tab">1. Intro</string>
+    <string name="sv_ch1_path">Fluffy Pilot › Home Screen</string>
+    <string name="sv_ch1_title">1. Home Screen &amp; Modes</string>
+    <string name="sv_ch1_caption">Open Fluffy Pilot. Pick Watch (shows actions), Chat (answers only), or Background. Tap the top-right gear icon for Settings and look for Check the setup video anytime.</string>
+    <string name="sv_ch1_narration">Namaste! Main Pip hoon. Home screen par Watch, Chat aur Background modes milte hain. Upar gear icon dabao Settings kholne ke liye. Koi account sign-in ya Discord ki zaroorat nahi hai!</string>
+    <string name="sv_ch1_action">Open Settings</string>
+
+    <string name="sv_ch2_tab">2. API Key</string>
+    <string name="sv_ch2_path">Settings › Model › Google Gemini</string>
+    <string name="sv_ch2_title">2. Gemini API Key Setup</string>
+    <string name="sv_ch2_caption">Go to Settings › Model › Choose a model › Google Gemini. Model ID defaults to gemini-2.5-flash. Paste your key from Google AI Studio, then tap Use for this session. Key stays in RAM only—never saved in app files. You can also use OpenRouter, OpenAI, Claude, DeepSeek, or Ollama.</string>
+    <string name="sv_ch2_narration">Step two: Settings mein Model kholo aur Google Gemini chuno. Default model gemini 2.5 flash pehle se set hai. Google AI Studio se apni API key paste karo aur Use for this session dabao. Tumhari key sirf memory mein rehti hai, kahin save nahi hoti!</string>
+    <string name="sv_ch2_action">Open Model Settings</string>
+
+    <string name="sv_ch3_tab">3. Cute Voice</string>
+    <string name="sv_ch3_path">Settings › Ultra-cute voice</string>
+    <string name="sv_ch3_title">3. Ultra-Cute Gemini Voice</string>
+    <string name="sv_ch3_caption">Inside Settings › Ultra-cute voice: tap Voice style and select Ultra Cute (Leda). Turn ON both Gemini real cute voice and Speak replies aloud, then tap Test cute voice to hear Leda speak instantly.</string>
+    <string name="sv_ch3_narration">Step three: Ultra-cute voice section mein jao. Voice style mein Ultra Cute Leda chuno. Gemini real cute voice aur Speak replies aloud dono ON kar do, aur Test cute voice dabakar meri pyari awaaz suno!</string>
+    <string name="sv_ch3_action">Open Voice Settings</string>
+
+    <string name="sv_ch4_tab">4. Accessibility</string>
+    <string name="sv_ch4_path">Android Settings › Accessibility › Fluffy Pilot Control</string>
+    <string name="sv_ch4_title">4. Enable Accessibility Service</string>
+    <string name="sv_ch4_caption">Open Android Settings › Accessibility › Downloaded apps (or Installed services) › Fluffy Pilot Control › turn switch ON › tap Allow. On Android 13–15, if greyed out: App info › ⋮ (top-right) › Allow restricted settings, then retry!</string>
+    <string name="sv_ch4_narration">Step four: Sabse zaroori setting! Mobile ki Settings mein Accessibility kholo, phir Downloaded apps mein Fluffy Pilot Control ko ON karke Allow dabao. Agar button grey ho, toh App info ke teen dots se Allow restricted settings ON kar dena.</string>
+    <string name="sv_ch4_action">Open Accessibility</string>
+
+    <string name="sv_ch5_tab">5. Fast Speed</string>
+    <string name="sv_ch5_path">Settings › Screen sharing &amp; Voice</string>
+    <string name="sv_ch5_title">5. Act-While-Speaking Setup</string>
+    <string name="sv_ch5_caption">Under Screen sharing: turn ON Agent mode (Share screenshots is optional). Under Voice and navigation: turn ON Quick navigation &amp; Plan while listening. Keep Keep listening after a task OFF if you want instant planning while talking.</string>
+    <string name="sv_ch5_narration">Step five: Screen sharing mein Agent mode ON karo. Voice and navigation mein Quick navigation aur Plan while listening ON karo. Dhyaan rahe, Keep listening after a task OFF rakho taaki tumhare bolte-bolte hi plan ready ho jaaye!</string>
+    <string name="sv_ch5_action">Open Pip Settings</string>
+
+    <string name="sv_ch6_tab">6. Permissions</string>
+    <string name="sv_ch6_path">App info › Permissions &amp; Open Pip anywhere</string>
+    <string name="sv_ch6_title">6. Mic, Camera, Battery &amp; Tile</string>
+    <string name="sv_ch6_caption">In App info › Permissions: allow Microphone (voice) &amp; Camera (selfies). Set Battery › Unrestricted so Android never kills Pip. Then in Settings › Open Pip anywhere, add the Ask Pip Quick Settings tile or pick Default digital assistant.</string>
+    <string name="sv_ch6_narration">Step six: App info ke Permissions mein Microphone aur Camera allow karo. Battery ko Unrestricted par set karo taaki service band na ho. Phir Open Pip anywhere mein jakar Ask Pip tile add kar lo!</string>
+    <string name="sv_ch6_action">Open App Permissions</string>
+
+    <string name="sv_ch7_tab">7. Root / Safe</string>
+    <string name="sv_ch7_path">Settings › Device access mode &amp; Phone control</string>
+    <string name="sv_ch7_title">7. Non-Root, Root &amp; Pace</string>
+    <string name="sv_ch7_caption">Non-Root Full Access works automatically on every Android phone. On rooted phones, tap Root &amp; Non-Root engine to verify su super speed for Wi-Fi/BT/shell. Under Phone control, set Operating pace to As soon as the screen is ready. UPI/banking apps stay permanently blocked for safety.</string>
+    <string name="sv_ch7_narration">Step seven: Non-root mode har phone par chalega. Agar phone rooted hai, toh Root and Non-Root engine tap karke su super access ON kar sakte ho. Phone control mein Operating pace ko fastest rakho. Banking aur UPI apps safety ke liye hamesha blocked rehte hain.</string>
+    <string name="sv_ch7_action">Open Phone Control</string>
+
+    <string name="sv_ch8_tab">8. How It Runs</string>
+    <string name="sv_ch8_path">Real-Time Engine · Early Plan + Fast Path</string>
+    <string name="sv_ch8_title">8. How Real-Time Works</string>
+    <string name="sv_ch8_caption">1) You speak → partial words stream live. 2) At ~100ms, Plan while listening asks Gemini ahead of time (fast system commands skip the network completely!). 3) Fluffy Pilot executes, animates the glowing cursor, and speaks back with Leda. Optional: Settings › Live sessions for Gemini Live 1.</string>
+    <string name="sv_ch8_narration">Ab dekho yeh real-time mein kaise chalta hai! Jaise hi tum bolna shuru karte ho, sau millisecond mein early plan ban jaata hai. Fast commands bina wait kiye seedhe chal jaate hain aur baki kaam AI cursor aur pyari awaaz ke saath karta hai!</string>
+    <string name="sv_ch8_action">Open Live Sessions</string>
+
+    <string name="sv_ch9_tab">9. Live Demo</string>
+    <string name="sv_ch9_path">Try Now · Instant Voice Commands</string>
+    <string name="sv_ch9_title">9. Try Instant Commands!</string>
+    <string name="sv_ch9_caption">Speak or type: \"Front camera se selfie lo\", \"WhatsApp par hi bhejo\", \"Torch on karo\", \"Volume badhao\", \"Wi-Fi on karo\", or \"Open YouTube\". Use the floating bubble anytime to Pause or Stop instantly.</string>
+    <string name="sv_ch9_narration">Sab ready hai! Ab try karo: Front camera se selfie lo, WhatsApp par hi bhejo, Torch on karo, ya Volume badhao! Floating bubble se kabhi bhi Stop kar sakte ho. Chalo shuru karein!</string>
+    <string name="sv_ch9_action">Try Selfie Camera</string>
+</resources>

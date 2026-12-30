@@ -1,0 +1,212 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SET_TIMER" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.provider.Telephony.SMS_DELIVER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="text/plain" />
+        </intent>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/backup_rules"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_freedive"
+        android:label="@string/control_name"
+        android:localeConfig="@xml/locales_config"
+        android:networkSecurityConfig="@xml/control_network"
+        android:theme="@style/Freedive"
+        tools:targetApi="33">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ControlActivity"
+            android:exported="true"
+            android:theme="@style/PipTheme"
+            android:windowSoftInputMode="adjustResize|stateHidden">
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/control_shortcuts" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".SelectionActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/selection_action"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/SelectionDialog">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".PipSetup"
+            android:exported="false"
+            android:theme="@style/PipTheme" />
+        <activity
+            android:name=".SetupVideoActivity"
+            android:exported="false"
+            android:theme="@style/PipTheme" />
+        <activity
+            android:name=".SelfieCaptureActivity"
+            android:exported="false"
+            android:theme="@style/PipTheme" />
+        <activity
+            android:name=".PipSkills"
+            android:exported="false"
+            android:theme="@style/PipTheme"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".PhoneControls"
+            android:exported="false"
+            android:theme="@style/PipTheme" />
+        <activity
+            android:name=".PipEntry"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+        <activity
+            android:name=".PipEntrySettings"
+            android:exported="false"
+            android:theme="@style/PipTheme" />
+        <activity
+            android:name=".PipSettings"
+            android:exported="false"
+            android:theme="@style/PipTheme" />
+        <activity
+            android:name=".ModelGuide"
+            android:exported="false"
+            android:theme="@style/PipTheme" />
+        <activity
+            android:name=".LiveSettings"
+            android:exported="false"
+            android:theme="@style/PipTheme" />
+        <activity
+            android:name=".ModelSettings"
+            android:exported="false"
+            android:theme="@style/PipTheme"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name="dev.freedive.GuideActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity
+            android:name="dev.freedive.DestinationReview"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity="${applicationId}.review" />
+
+        <service
+            android:name=".CommandTile"
+            android:exported="true"
+            android:icon="@drawable/quick_tile"
+            android:label="@string/quick_tile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".LiveCallService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection|microphone"
+            android:stopWithTask="true" />
+
+        <service
+            android:name=".ControlService"
+            android:exported="true"
+            android:label="@string/control_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/control_access" />
+        </service>
+
+        <service
+            android:name="dev.freedive.DiveService"
+            android:exported="true"
+            android:permission="android.permission.BIND_VOICE_INTERACTION">
+            <intent-filter>
+                <action android:name="android.service.voice.VoiceInteractionService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.voice_interaction"
+                android:resource="@xml/assistant" />
+        </service>
+
+        <service
+            android:name="dev.freedive.DiveSessions"
+            android:exported="true"
+            android:permission="android.permission.BIND_VOICE_INTERACTION" />
+
+        <receiver
+            android:name=".CommandWidget"
+            android:exported="false"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/command_widget" />
+        </receiver>
+    </application>
+</manifest>

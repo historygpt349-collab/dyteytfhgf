@@ -1,0 +1,6 @@
+{
+  "name": "Fluffy Pilot",
+  "description": "Android AI companion (Pip) powered by Gemini, OpenRouter, OpenAI, or Ollama/custom servers — no account sign-in required.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

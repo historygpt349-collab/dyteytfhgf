@@ -1,0 +1,9 @@
+<resources>
+    <style name="Freedive" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/pip_night</item>
+        <item name="android:statusBarColor">@color/pip_night</item>
+        <item name="android:navigationBarColor">@color/pip_night</item>
+        <item name="android:colorAccent">@color/pip_night_accent</item>
+        <item name="android:fontFamily">@font/pip_sans</item>
+    </style>
+</resources>
