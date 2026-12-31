@@ -215,9 +215,9 @@ class ControlActivity : Activity() {
         }
     }
 
-    private fun chooseModel() = startActivity(Intent(this, ModelSettings::class.java))
+    private fun chooseModel() { safeStartActivity(Intent(this, ModelSettings::class.java)) }
 
-    private fun settings() = startActivity(Intent(this, PipSettings::class.java))
+    private fun settings() { safeStartActivity(Intent(this, PipSettings::class.java)) }
 
     private fun togglePip() {
         val service = ControlService.connected ?: return accessSettings()
@@ -301,7 +301,10 @@ class ControlActivity : Activity() {
     }
 
     private fun hideKeyboard() {
-        getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(goal.windowToken, 0)
+        runCatching {
+            val token = goal.windowToken ?: return
+            getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(token, 0)
+        }
     }
 
     private fun listen() {
@@ -480,28 +483,37 @@ class ControlActivity : Activity() {
         home.render(text)
         updateActions()
         status.text = getString(R.string.model_pending, session.config.model)
-        worker.execute {
-            if (ModelSession.current !== session) stopRequest()
-            val result = request()
-            runOnUiThread {
-                if (stopRequest !== pending) return@runOnUiThread
-                pending = null
-                if (!hasWindowFocus() || ModelSession.current !== session || message() != text) {
-                    return@runOnUiThread cancel(R.string.model_cancelled)
+        try {
+            worker.execute {
+                if (ModelSession.current !== session) stopRequest()
+                val result = try {
+                    request()
+                } catch (_: Throwable) {
+                    PlannerResult(emptyList(), null, PlannerError.NETWORK)
                 }
-                if (mode == ChatMode.TEXT && chat && result.problem() == null) {
-                    val reply = result.action
-                    if (reply is AgentAction.Answer && isValidAnswer(reply, null)) {
-                        goal.text.clear()
-                        if (!ChatTasks.chat(text, reply.text)) status.text = reply.text
-                    } else {
-                        updateActions()
-                        status.setText(R.string.chat_hint_action)
+                runOnUiThread {
+                    if (isFinishing || isDestroyed || stopRequest !== pending) return@runOnUiThread
+                    pending = null
+                    if (!hasWindowFocus() || ModelSession.current !== session || message() != text) {
+                        return@runOnUiThread cancel(R.string.model_cancelled)
                     }
-                } else if (chat == (mode == ChatMode.TEXT)) {
-                    showReply(text, session, result)
-                } else cancel(R.string.model_cancelled)
+                    if (mode == ChatMode.TEXT && chat && result.problem() == null) {
+                        val reply = result.action
+                        if (reply is AgentAction.Answer && isValidAnswer(reply, null)) {
+                            goal.text.clear()
+                            if (!ChatTasks.chat(text, reply.text)) status.text = reply.text
+                        } else {
+                            updateActions()
+                            status.setText(R.string.chat_hint_action)
+                        }
+                    } else if (chat == (mode == ChatMode.TEXT)) {
+                        showReply(text, session, result)
+                    } else cancel(R.string.model_cancelled)
+                }
             }
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            pending = null
+            cancel(R.string.model_cancelled)
         }
     }
 

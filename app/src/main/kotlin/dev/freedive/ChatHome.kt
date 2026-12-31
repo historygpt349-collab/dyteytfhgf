@@ -124,7 +124,7 @@ internal class ChatHome(
                 val settingsFrame = FrameLayout(host).apply {
                     addView(iconButton(R.drawable.pip_settings, R.string.pip_settings, ink).apply {
                         id = R.id.pip_settings
-                        setOnClickListener { host.startActivity(Intent(host, PipSettings::class.java)) }
+                        setOnClickListener { host.safeStartActivity(Intent(host, PipSettings::class.java)) }
                     })
                     updateDot = View(host).apply {
                         background = GradientDrawable().apply {
@@ -198,7 +198,7 @@ internal class ChatHome(
                     background = glassCard(context, dark, 24)
                     elevation = dp(4).toFloat()
                     attachGlassPress()
-                    setOnClickListener { host.startActivity(Intent(host, SetupVideoActivity::class.java)) }
+                    setOnClickListener { host.safeStartActivity(Intent(host, SetupVideoActivity::class.java)) }
                 }, fit().apply { topMargin = dp(10) })
             }
             scroll.apply {
@@ -278,9 +278,11 @@ internal class ChatHome(
         closeDisplay.setText(if (ChatTasks.active && mode == ChatMode.BACKGROUND)
             R.string.pip_display_end else R.string.pip_display_close)
         val toggle = intro.findViewById<Button>(R.id.control_toggle)
-        handle.contentDescription = toggle.text
-        handle.setImageDrawable(toggle.compoundDrawablesRelative.first()?.constantState?.newDrawable())
-        intro.findViewById<View>(R.id.chat_private).isVisible = privateChat
+        if (toggle != null) {
+            handle.contentDescription = toggle.text
+            handle.setImageDrawable(toggle.compoundDrawablesRelative.firstOrNull()?.constantState?.newDrawable())
+        }
+        intro.findViewById<View>(R.id.chat_private)?.isVisible = privateChat
         time.setText(if (privateChat) R.string.chat_private else when (LocalTime.now().hour) {
             in 5..11 -> R.string.chat_morning
             in 12..17 -> R.string.chat_afternoon
@@ -361,7 +363,7 @@ internal class ChatHome(
                 PipVoiceOutput.speak(host, msg)
             },
             chip(R.string.qa_video, R.drawable.video_play) {
-                host.startActivity(Intent(host, SetupVideoActivity::class.java))
+                host.safeStartActivity(Intent(host, SetupVideoActivity::class.java))
             },
             chip(R.string.qa_update, R.drawable.model_next) {
                 val rel = AppUpdater.latestUpdate
@@ -371,6 +373,7 @@ internal class ChatHome(
                     else -> {
                         android.widget.Toast.makeText(host, R.string.update_checking, android.widget.Toast.LENGTH_SHORT).show()
                         AppUpdater.checkForUpdate(host, manual = true) { found, err ->
+                            if (host.isFinishing || host.isDestroyed) return@checkForUpdate
                             refreshUpdateBanner()
                             when {
                                 found != null -> AppUpdater.showUpdateDialog(host, found)
@@ -403,10 +406,10 @@ internal class ChatHome(
         }
     }
 
-    private fun nearEnd() = scroll.getChildAt(0).height - scroll.height - scroll.scrollY < ui.dp(96)
+    private fun nearEnd() = (scroll.getChildAt(0)?.height ?: 0) - scroll.height - scroll.scrollY < ui.dp(96)
 
     fun follow() {
-        scroll.doOnPreDraw { scroll.scrollTo(0, scroll.getChildAt(0).height) }
+        scroll.doOnPreDraw { scroll.getChildAt(0)?.let { child -> scroll.scrollTo(0, child.height) } }
     }
 
     fun render(draft: String? = null) = with(ui) {
@@ -625,13 +628,13 @@ internal class ChatHome(
                 line(link(R.string.chat_new, R.drawable.chat_new) { switch(null, false) }, 0)
                 line(link(R.string.chat_private, R.drawable.chat_private) { switch(null, true) }, 0)
                 line(link(R.string.live_sessions, R.drawable.pip_mic) {
-                    host.startActivity(Intent(host, LiveSettings::class.java))
+                    host.safeStartActivity(Intent(host, LiveSettings::class.java))
                 }.apply { isEnabled = !ChatTasks.active }, 0)
                 line(link(R.string.pip_skills, R.drawable.chat_star) {
-                    host.startActivity(Intent(host, PipSkills::class.java))
+                    host.safeStartActivity(Intent(host, PipSkills::class.java))
                 }, 0)
                 line(link(R.string.check_setup_video, R.drawable.video_play) {
-                    host.startActivity(Intent(host, SetupVideoActivity::class.java))
+                    host.safeStartActivity(Intent(host, SetupVideoActivity::class.java))
                 }, 0)
             }
             search.doAfterTextChanged {
@@ -648,7 +651,7 @@ internal class ChatHome(
                 })
             }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
             line(link(R.string.pip_settings, R.drawable.pip_settings) {
-                host.startActivity(Intent(host, PipSettings::class.java))
+                host.safeStartActivity(Intent(host, PipSettings::class.java))
             }, 0)
             line(label(R.string.chat_local_history, 12).apply { gravity = Gravity.CENTER }, 0)
             setBackgroundColor(ink)

@@ -95,24 +95,26 @@ internal object SystemActions {
         // 5. Volume Up / Down / Mute (instant AudioManager)
         if (volumeWord.containsMatchIn(goal) || muteWord.containsMatchIn(goal)) {
             val audio = context.getSystemService(AudioManager::class.java)
-            when {
-                muteWord.containsMatchIn(goal) -> {
-                    audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, AudioManager.FLAG_SHOW_UI)
-                    val msg = context.getString(R.string.fast_volume_muted)
-                    PipVoiceOutput.speak(context, msg)
-                    return msg
-                }
-                upWord.containsMatchIn(goal) -> {
-                    audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
-                    val msg = context.getString(R.string.fast_volume_up)
-                    PipVoiceOutput.speak(context, msg)
-                    return msg
-                }
-                downWord.containsMatchIn(goal) -> {
-                    audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI)
-                    val msg = context.getString(R.string.fast_volume_down)
-                    PipVoiceOutput.speak(context, msg)
-                    return msg
+            if (audio != null) {
+                when {
+                    muteWord.containsMatchIn(goal) -> {
+                        runCatching { audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, AudioManager.FLAG_SHOW_UI) }
+                        val msg = context.getString(R.string.fast_volume_muted)
+                        PipVoiceOutput.speak(context, msg)
+                        return msg
+                    }
+                    upWord.containsMatchIn(goal) -> {
+                        runCatching { audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI) }
+                        val msg = context.getString(R.string.fast_volume_up)
+                        PipVoiceOutput.speak(context, msg)
+                        return msg
+                    }
+                    downWord.containsMatchIn(goal) -> {
+                        runCatching { audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI) }
+                        val msg = context.getString(R.string.fast_volume_down)
+                        PipVoiceOutput.speak(context, msg)
+                        return msg
+                    }
                 }
             }
         }
@@ -125,7 +127,12 @@ internal object SystemActions {
                 PipVoiceOutput.speak(context, msg)
                 return msg
             }
-            val panel = Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val panelAction = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                Settings.Panel.ACTION_INTERNET_CONNECTIVITY
+            } else {
+                Settings.ACTION_WIFI_SETTINGS
+            }
+            val panel = Intent(panelAction).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivitySafe(context, panel)
             val msg = context.getString(R.string.fast_wifi_panel)
             PipVoiceOutput.speak(context, msg)
@@ -211,7 +218,7 @@ internal object SystemActions {
 
     private fun setTorch(context: Context, on: Boolean): Boolean {
         return try {
-            val manager = context.getSystemService(CameraManager::class.java)
+            val manager = context.getSystemService(CameraManager::class.java) ?: return false
             val id = manager.cameraIdList.firstOrNull {
                 val chars = manager.getCameraCharacteristics(it)
                 chars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true &&

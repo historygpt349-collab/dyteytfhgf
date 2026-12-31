@@ -72,13 +72,11 @@ internal fun WindowManager.compatBounds(): Rect {
         Rect(currentWindowMetrics.bounds)
     } else {
         val out = Rect()
+        val pt = android.graphics.Point()
         @Suppress("DEPRECATION")
-        defaultDisplay?.getRealSize(android.graphics.Point().also { pt ->
-            @Suppress("DEPRECATION")
-            defaultDisplay.getRealSize(pt)
-            out.set(0, 0, pt.x, pt.y)
-        })
-        if (out.isEmpty) out.set(0, 0, 1080, 1920)
+        defaultDisplay?.getRealSize(pt)
+        if (pt.x > 0 && pt.y > 0) out.set(0, 0, pt.x, pt.y)
+        else out.set(0, 0, 1080, 1920)
         out
     }
 }
@@ -181,5 +179,25 @@ internal fun Activity.compatSafeSetDecorFitsFalse() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         @Suppress("DEPRECATION")
         window.setDecorFitsSystemWindows(false)
+    }
+}
+
+internal fun Context.safeStartActivity(intent: android.content.Intent, onError: (() -> Unit)? = null): Boolean {
+    return try {
+        if (this !is Activity) intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivity(intent)
+        true
+    } catch (_: Throwable) {
+        onError?.invoke()
+        if (onError == null) {
+            runCatching {
+                android.widget.Toast.makeText(
+                    this,
+                    getString(R.string.control_settings_error),
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+        false
     }
 }

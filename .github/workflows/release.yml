@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (e.g. v1.2)'
+        description: 'Release tag (e.g. v1.3)'
         required: true
-        default: 'v1.2'
+        default: 'v1.3'
 
 permissions:
   contents: write
@@ -71,7 +71,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
             TAG="${{ github.ref_name }}"
           else
-            TAG="v1.2"
+            TAG="v1.3"
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "Using release tag: $TAG"
@@ -133,8 +133,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
-          name: "Fluffy Pilot ${{ steps.meta.outputs.tag }} — Parse Fix + Auto-Update Edition"
-          body_path: RELEASE_NOTES_v1.2.md
+          name: "Fluffy Pilot ${{ steps.meta.outputs.tag }} — Crash Fix + Real Gemini Cute Voice"
+          body_path: RELEASE_NOTES_v1.3.md
           draft: false
           prerelease: false
           make_latest: true

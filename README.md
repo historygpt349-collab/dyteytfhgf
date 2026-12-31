@@ -10,7 +10,7 @@
 <br/>
 
 <p>
-  <img src="https://img.shields.io/badge/VERSION-v1.2-ff002b?style=for-the-badge&labelColor=050001" alt="Version 1.2"/>
+  <img src="https://img.shields.io/badge/VERSION-v1.3-ff002b?style=for-the-badge&labelColor=050001" alt="Version 1.3"/>
   <img src="https://img.shields.io/badge/EDITION-NEW%20YEAR%202027-ff002b?style=for-the-badge&labelColor=050001" alt="2027 Edition"/>
   <img src="https://img.shields.io/badge/ANDROID-8.0%2B%20(API%2026--37)-b8001f?style=for-the-badge&labelColor=050001" alt="Android 8.0+"/>
   <img src="https://img.shields.io/badge/VOICE-LEDA%20ULTRA--CUTE-ff002b?style=for-the-badge&labelColor=050001" alt="Leda Voice"/>
@@ -116,14 +116,14 @@ Complete 9-step video walkthrough with the real **Fluffy Pilot** mascot and buil
 - **Want zero source code publicly visible?** Keep the source code in a **Private** GitHub repository and use a separate **Public** releases repository that hosts **only** `FluffyPilot-v1.1.apk`, `FluffyPilot-Setup-Video-v1.1.mp4`, `README.md`, wallpapers, and the support QR. *(On any public GitHub repo, committed source files are always readable by GitHub visitors.)*
 - **Zero Secrets Stored:** No API keys, `.env` secrets, or phone numbers are committed anywhere in this repository or APK.
 
-## 📦 Automated v1.2 Release (GitHub Actions)
+## 📦 Automated v1.3 Release (GitHub Actions)
 
-1. Push to **`main`** / **`master`** — the workflow triggers automatically and builds **`FluffyPilot-v1.2.apk`**.
-2. Or open **Actions** → **Release Fluffy Pilot APK** → **Run workflow** (tag `v1.2`), or push tag `v1.2`:
+1. Push to **`main`** / **`master`** — the workflow triggers automatically and builds **`FluffyPilot-v1.3.apk`**.
+2. Or open **Actions** → **Release Fluffy Pilot APK** → **Run workflow** (tag `v1.3`), or push tag `v1.3`:
    ```bash
-   git tag v1.2 && git push origin v1.2
+   git tag v1.3 && git push origin v1.3
    ```
-The workflow builds **`FluffyPilot-v1.2.apk`** (JDK 21 + Android 37 SDK, `minSdk = 26`), runs **`zipalign`** + **`apksigner` V1/V2/V3 signing** + **`aapt2` integrity check**, uploads it to **Actions Artifacts**, computes **`SHA256SUMS.txt`**, attaches **`FluffyPilot-Setup-Video-v1.2.mp4`** & both **2027 wallpapers**, and publishes **`v1.2`** straight to **Releases**.
+The workflow builds **`FluffyPilot-v1.3.apk`** (JDK 21 + Android 37 SDK, `minSdk = 26`), runs **`zipalign`** + **`apksigner` V1/V2/V3 signing** + **`aapt2` integrity check**, uploads it to **Actions Artifacts**, computes **`SHA256SUMS.txt`**, attaches **`FluffyPilot-Setup-Video-v1.3.mp4`** & both **2027 wallpapers**, and publishes **`v1.3`** straight to **Releases**.
 
 ---
 

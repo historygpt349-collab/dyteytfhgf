@@ -7,6 +7,7 @@
     <item type="id" name="gemini_tts_toggle" />
     <item type="id" name="root_mode_toggle" />
     <item type="id" name="camera_permission_button" />
+    <item type="id" name="crash_report_row" />
 
     <!-- Cute Gemini Voice -->
     <string name="voice_section_title">Ultra-cute voice</string>
@@ -16,10 +17,25 @@
     <string name="voice_style_bubbly">Bubbly &amp; Fast (Zephyr)</string>
     <string name="voice_style_gentle">Soft &amp; Gentle (Kore)</string>
     <string name="voice_gemini_tts">Gemini real cute voice</string>
-    <string name="voice_gemini_tts_detail">Uses Gemini live audio (gemini-2.5-flash-preview-tts) with instant cute voice fallback when offline.</string>
+    <string name="voice_gemini_tts_detail">Uses real Gemini audio (Leda/Aoede/Zephyr/Kore) with automatic multi-model fallback and safe cute local voice when offline.</string>
     <string name="voice_test_title">Test cute voice</string>
-    <string name="voice_test_detail">Tap to hear your selected voice right now</string>
+    <string name="voice_test_detail">Tap to test your selected voice &amp; see live status</string>
     <string name="voice_test_phrase">Hi! Main Pip hoon, tumhari ultra-cute assistant! Bolo, aaj kya fast kaam karoon?</string>
+    <string name="voice_status_ready">Active: Gemini %1$s (%2$s)</string>
+    <string name="voice_status_no_key">No Gemini key active yet — tap Model to paste key (using cute local voice for now).</string>
+    <string name="voice_status_local_only">Gemini real voice switch is OFF — using local device voice.</string>
+    <string name="voice_status_muted">Speak replies aloud is OFF.</string>
+    <string name="voice_status_error">Last Gemini voice error: %1$s</string>
+    <string name="voice_gemini_key_applied">Gemini key active! Tap Settings › Test cute voice to hear %1$s.</string>
+
+    <!-- Local Crash Diagnostics -->
+    <string name="crash_section_title">Stability &amp; diagnostics</string>
+    <string name="crash_report_title">Last crash report</string>
+    <string name="crash_none">No crashes recorded yet. Everything is clean!</string>
+    <string name="crash_copy">Copy</string>
+    <string name="crash_copied">Crash report copied!</string>
+    <string name="crash_clear">Clear</string>
+    <string name="crash_cleared">Crash report cleared.</string>
 
     <!-- Non-Root & Root Access -->
     <string name="access_mode_section">Device access mode</string>

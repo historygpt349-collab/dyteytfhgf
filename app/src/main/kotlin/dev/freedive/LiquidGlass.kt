@@ -167,6 +167,7 @@ internal class LiquidBackdropView(context: Context, private val dark: Boolean) :
     }
 
     private fun drawOrb(canvas: Canvas, cx: Float, cy: Float, radius: Float, color: Int) {
+        if (radius <= 0f) return
         paint.shader = RadialGradient(cx, cy, radius, color, color and 0x00FFFFFF, Shader.TileMode.CLAMP)
         canvas.drawCircle(cx, cy, radius, paint)
     }

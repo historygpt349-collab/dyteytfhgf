@@ -78,11 +78,13 @@ class PipSettings : PipSettingsPage() {
     private lateinit var speak: CompoundButton
     private lateinit var geminiTts: CompoundButton
     private lateinit var voiceStyle: Button
+    private lateinit var voiceStatus: android.widget.TextView
     private lateinit var rootToggle: Button
     private lateinit var cameraPerm: Button
     private lateinit var updateBtn: Button
     private lateinit var updateRepoBtn: Button
     private lateinit var updateAuto: CompoundButton
+    private lateinit var crashRow: Button
     private var refreshing = false
     private var micBlocked = false
     private var displayedModel: ModelSession? = null
@@ -94,11 +96,11 @@ class PipSettings : PipSettingsPage() {
                 R.drawable.model_next, R.id.control_model).apply {
                 maxLines = 2
                 ellipsize = TextUtils.TruncateAt.END
-                setOnClickListener { startActivity(Intent(context, ModelSettings::class.java)) }
+                setOnClickListener { safeStartActivity(Intent(context, ModelSettings::class.java)) }
             }
             guide = option(R.string.model_guide_title, R.string.model_guide_intro, R.drawable.pip_guide,
                 R.drawable.model_next, R.id.model_guide).apply {
-                setOnClickListener { startActivity(Intent(context, ModelGuide::class.java)) }
+                setOnClickListener { safeStartActivity(Intent(context, ModelGuide::class.java)) }
             }
             access = option(R.string.pip_access, R.string.control_not_enabled, R.drawable.pip_access,
                 R.drawable.model_external, R.id.control_access).apply {
@@ -144,9 +146,13 @@ class PipSettings : PipSettingsPage() {
             }.apply {
                 text = itemText(R.string.voice_gemini_tts, getString(R.string.voice_gemini_tts_detail))
             }
+            voiceStatus = label(size = 13, color = mint).apply {
+                setPadding(dp(4), 0, dp(4), 0)
+            }
             voiceStyle = option(R.string.voice_style_title, R.string.voice_style_ultra_cute,
                 R.drawable.pip_mic, R.drawable.model_next, R.id.voice_style_picker).apply {
                 setOnClickListener {
+                    if (isFinishing || isDestroyed) return@setOnClickListener
                     val styles = CuteVoicePreset.entries
                     val labels = styles.map { getString(it.titleRes) }.toTypedArray()
                     val current = styles.indexOf(cuteVoicePreset).coerceAtLeast(0)
@@ -156,9 +162,19 @@ class PipSettings : PipSettingsPage() {
                             val picked = styles[which]
                             cuteVoicePreset = picked
                             GeminiVoice.activeVoiceName = picked.geminiName
+                            GeminiVoice.lastError = null
                             dialog.dismiss()
                             refresh()
-                            PipVoiceOutput.speak(this@PipSettings, getString(R.string.voice_test_phrase))
+                            PipVoiceOutput.speak(
+                                this@PipSettings,
+                                getString(R.string.voice_test_phrase),
+                                onStatus = { msg ->
+                                    if (!isFinishing && !isDestroyed) {
+                                        voiceStatus.text = msg
+                                        Toast.makeText(this@PipSettings, msg, Toast.LENGTH_LONG).show()
+                                    }
+                                }
+                            )
                         }.show()
                 }
             }
@@ -249,11 +265,15 @@ class PipSettings : PipSettingsPage() {
             }.apply {
                 text = itemText(R.string.update_auto_title, getString(R.string.update_auto_detail))
             }
+            crashRow = option(R.string.crash_report_title, R.string.crash_none,
+                R.drawable.model_device, R.drawable.model_next, R.id.crash_report_row).apply {
+                setOnClickListener { FluffyCrashGuard.showDialog(this@PipSettings) { refresh() } }
+            }
             setContentView(page {
                 header(R.string.pip_settings) { finish() }
                 line(option(R.string.check_setup_video, R.string.check_setup_video_detail,
                     R.drawable.video_play, R.drawable.model_next, R.id.setup_video_button).apply {
-                    setOnClickListener { startActivity(Intent(context, SetupVideoActivity::class.java)) }
+                    setOnClickListener { safeStartActivity(Intent(context, SetupVideoActivity::class.java)) }
                 }, 16)
                 section(R.string.update_section)
                 line(updateBtn, 10)
@@ -270,13 +290,23 @@ class PipSettings : PipSettingsPage() {
                     }
                 }, 14)
                 section(R.string.voice_section_title)
-                line(voiceStyle, 10)
+                line(voiceStatus, 8)
+                line(voiceStyle, 8)
                 line(geminiTts)
                 line(speak)
                 line(option(R.string.voice_test_title, R.string.voice_test_detail,
                     R.drawable.chat_star, R.drawable.video_play, R.id.voice_test_button).apply {
                     setOnClickListener {
-                        PipVoiceOutput.speak(this@PipSettings, getString(R.string.voice_test_phrase))
+                        PipVoiceOutput.speak(
+                            this@PipSettings,
+                            getString(R.string.voice_test_phrase),
+                            onStatus = { msg ->
+                                if (!isFinishing && !isDestroyed) {
+                                    voiceStatus.text = msg
+                                    Toast.makeText(this@PipSettings, msg, Toast.LENGTH_LONG).show()
+                                }
+                            }
+                        )
                     }
                 })
                 section(R.string.access_mode_section)
@@ -284,11 +314,11 @@ class PipSettings : PipSettingsPage() {
                 line(cameraPerm)
                 line(option(R.string.pip_phone_settings, R.string.pip_phone_settings_detail, R.drawable.model_device,
                     R.drawable.model_next).apply {
-                    setOnClickListener { startActivity(Intent(context, PhoneControls::class.java)) }
+                    setOnClickListener { safeStartActivity(Intent(context, PhoneControls::class.java)) }
                 })
                 line(option(R.string.pip_skills, R.string.pip_learn_detail, R.drawable.pip_entries,
                     R.drawable.model_next).apply {
-                    setOnClickListener { startActivity(Intent(context, PipSkills::class.java)) }
+                    setOnClickListener { safeStartActivity(Intent(context, PipSkills::class.java)) }
                 })
                 section(R.string.pip_setup_group)
                 line(model, 10)
@@ -297,7 +327,7 @@ class PipSettings : PipSettingsPage() {
                 line(mic)
                 line(option(R.string.intro_review, R.string.intro_review_detail, R.drawable.pip_model,
                     R.drawable.model_next).apply {
-                    setOnClickListener { startActivity(Intent(context, PipSetup::class.java)) }
+                    setOnClickListener { safeStartActivity(Intent(context, PipSetup::class.java)) }
                 })
                 section(R.string.pip_privacy)
                 line(agent, 10)
@@ -306,7 +336,7 @@ class PipSettings : PipSettingsPage() {
                 line(live)
                 line(option(R.string.live_sessions, R.string.live_sessions_detail, R.drawable.model_device,
                     R.drawable.model_next, R.id.live_sessions).apply {
-                    setOnClickListener { startActivity(Intent(context, LiveSettings::class.java)) }
+                    setOnClickListener { safeStartActivity(Intent(context, LiveSettings::class.java)) }
                 })
                 section(R.string.pip_assistant)
                 line(followUp, 10)
@@ -316,8 +346,10 @@ class PipSettings : PipSettingsPage() {
                 line(classic)
                 line(option(R.string.pip_entries, R.string.pip_entries_detail, R.drawable.pip_entries,
                     R.drawable.model_next, R.id.pip_entries).apply {
-                    setOnClickListener { startActivity(Intent(context, PipEntrySettings::class.java)) }
+                    setOnClickListener { safeStartActivity(Intent(context, PipEntrySettings::class.java)) }
                 })
+                section(R.string.crash_section_title)
+                line(crashRow, 10)
 
             })
         }
@@ -399,6 +431,9 @@ class PipSettings : PipSettingsPage() {
         speak.isChecked = speakAloud
         geminiTts.isChecked = useGeminiTts
         voiceStyle.text = itemText(R.string.voice_style_title, getString(cuteVoicePreset.titleRes))
+        voiceStatus.text = GeminiVoice.statusSummary(this@PipSettings)
+        voiceStatus.setTextColor(if (!GeminiVoice.lastError.isNullOrBlank()) rose else mint)
+        crashRow.text = itemText(R.string.crash_report_title, FluffyCrashGuard.summary(this@PipSettings))
         rootToggle.text = itemText(R.string.access_mode_title, RootBridge.modeLabel(this@PipSettings))
         val pendingRel = AppUpdater.latestUpdate
         val repo = AppUpdater.getRepo(this@PipSettings)

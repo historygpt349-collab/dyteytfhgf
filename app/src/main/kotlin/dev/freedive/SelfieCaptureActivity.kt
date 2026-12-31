@@ -260,7 +260,11 @@ class SelfieCaptureActivity : PipSettingsPage() {
     private fun openCamera() {
         if (!hasCamera() || closed) return
         startBackgroundThread()
-        val manager = getSystemService(CameraManager::class.java)
+        val handler = cameraHandler ?: return
+        val manager = getSystemService(CameraManager::class.java) ?: run {
+            statusText.setText(R.string.camera_unavailable)
+            return
+        }
         val cameraId = selectCameraId(manager) ?: run {
             statusText.setText(R.string.camera_unavailable)
             return
@@ -276,13 +280,16 @@ class SelfieCaptureActivity : PipSettingsPage() {
             imageReader?.close()
             imageReader = ImageReader.newInstance(jpegSize.width, jpegSize.height, ImageFormat.JPEG, 2).apply {
                 setOnImageAvailableListener({ reader ->
-                    val image = reader.acquireLatestImage() ?: return@setOnImageAvailableListener
-                    val buffer = image.planes[0].buffer
-                    val bytes = ByteArray(buffer.remaining())
-                    buffer.get(bytes)
-                    image.close()
-                    saveJpeg(bytes)
-                }, cameraHandler)
+                    try {
+                        val image = reader.acquireLatestImage() ?: return@setOnImageAvailableListener
+                        val buffer = image.planes[0].buffer
+                        val bytes = ByteArray(buffer.remaining())
+                        buffer.get(bytes)
+                        image.close()
+                        saveJpeg(bytes)
+                    } catch (_: Throwable) {
+                    }
+                }, handler)
             }
 
             manager.openCamera(cameraId, object : CameraDevice.StateCallback() {
@@ -301,9 +308,9 @@ class SelfieCaptureActivity : PipSettingsPage() {
                 override fun onError(camera: CameraDevice, error: Int) {
                     camera.close()
                     if (cameraDevice === camera) cameraDevice = null
-                    main.post { statusText.setText(R.string.camera_unavailable) }
+                    main.post { if (!closed) statusText.setText(R.string.camera_unavailable) }
                 }
-            }, cameraHandler)
+            }, handler)
         } catch (_: Exception) {
             statusText.setText(R.string.camera_unavailable)
         }

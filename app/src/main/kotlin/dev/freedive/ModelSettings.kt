@@ -393,8 +393,14 @@ class ModelSettings : PipSettingsPage() {
                 advice.isVisible = model.validModelId() && provider.acceptsPlanner(model, allowRealtime = !livePlanner)
                 if (advice.isVisible) advice.text = modelHint(provider, model, catalogImages)
             }
-            fun configuration() = PlannerConfig(url.text.toString().trim(), name.text.toString().trim(),
-                key.text.toString(), noThinking.isChecked, provider, catalogImages = catalogImages)
+            fun configuration() = PlannerConfig(
+                url.text.toString().trim(),
+                name.text.toString().trim(),
+                GeminiVoice.cleanApiKey(key.text.toString()),
+                noThinking.isChecked,
+                provider,
+                catalogImages = catalogImages
+            )
             val geminiLive = provider == ModelProvider.GEMINI && intent.action == LiveSettings.CHOOSE_GEMINI
             val liveHint = if (custom || provider == ModelProvider.OPENAI || geminiLive) label(size = 14) else null
             fun updateLiveHint() {
@@ -432,27 +438,36 @@ class ModelSettings : PipSettingsPage() {
                     val client = PlannerClient(config)
                     lookup = client
                     setText(R.string.model_list_stop)
-                    worker.execute {
-                        val catalog = client.listModels()
-                        val choices = if (livePlanner) catalog.models.filter {
-                            provider.acceptsPlanner(it.id, allowRealtime = false)
-                        } else catalog.models
-                        runOnUiThread {
-                            if (lookup !== client) return@runOnUiThread
-                            lookup = null
-                            setText(R.string.model_list)
-                            if (choices.isEmpty()) {
-                                val field = if (catalog.error == PlannerError.KEY && key.isAttachedToWindow) key else name
-                                val hint = if (livePlanner) R.string.live_planner_hint else R.string.model_list_failed
-                                field.error = getString(catalog.error?.messageId() ?: hint)
-                                field.requestFocus()
-                            } else showModels(provider, choices) {
-                                name.setText(it.id)
-                                catalogImages = it.images
-                                updateAdvice()
-                                name.error = null
+                    try {
+                        worker.execute {
+                            val catalog = try {
+                                client.listModels()
+                            } catch (_: Throwable) {
+                                ModelCatalog(emptyList(), PlannerError.NETWORK)
+                            }
+                            val choices = if (livePlanner) catalog.models.filter {
+                                provider.acceptsPlanner(it.id, allowRealtime = false)
+                            } else catalog.models
+                            runOnUiThread {
+                                if (isFinishing || isDestroyed || lookup !== client) return@runOnUiThread
+                                lookup = null
+                                setText(R.string.model_list)
+                                if (choices.isEmpty()) {
+                                    val field = if (catalog.error == PlannerError.KEY && key.isAttachedToWindow) key else name
+                                    val hint = if (livePlanner) R.string.live_planner_hint else R.string.model_list_failed
+                                    field.error = getString(catalog.error?.messageId() ?: hint)
+                                    field.requestFocus()
+                                } else showModels(provider, choices) {
+                                    name.setText(it.id)
+                                    catalogImages = it.images
+                                    updateAdvice()
+                                    name.error = null
+                                }
                             }
                         }
+                    } catch (_: RejectedExecutionException) {
+                        lookup = null
+                        setText(R.string.model_list)
                     }
                 }
             }
@@ -499,6 +514,15 @@ class ModelSettings : PipSettingsPage() {
                         note.setText(R.string.model_bad_rates)
                     } else {
                         ModelSession.current = ModelSession(config, rates)
+                        if (provider == ModelProvider.GEMINI) {
+                            GeminiVoice.lastError = null
+                            GeminiVoice.workingModel = null
+                            android.widget.Toast.makeText(
+                                this@ModelSettings,
+                                getString(R.string.voice_gemini_key_applied, cuteVoicePreset.geminiName),
+                                android.widget.Toast.LENGTH_LONG
+                            ).show()
+                        }
                         key.text.clear()
                         finish()
                     }

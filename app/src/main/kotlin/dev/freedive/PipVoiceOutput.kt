@@ -1,6 +1,8 @@
 package dev.freedive
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
 import androidx.core.content.edit
 import java.util.Locale
@@ -10,35 +12,50 @@ internal var Context.speakAloud: Boolean
     set(value) = pipOptions.edit { putBoolean("speak_aloud", value) }
 
 // Cute voice engine: routes to real Gemini TTS (Leda/Aoede/Zephyr/Kore) when a Gemini API key is active,
-// with instant ultra-cute high-pitch on-device TTS fallback for zero-latency speaking.
+// with instant ultra-cute high-pitch on-device TTS fallback strictly on the main thread.
 internal object PipVoiceOutput {
     private const val MAX_SPOKEN_CHARS = 220
     private val devanagari = Regex("[\\u0900-\\u097F]")
+    private val main = Handler(Looper.getMainLooper())
 
     @Volatile private var engine: TextToSpeech? = null
+    @Volatile private var initializing = false
     @Volatile private var ready = false
     @Volatile private var pendingText: String? = null
     @Volatile private var pendingPreset: CuteVoicePreset = CuteVoicePreset.ULTRA_CUTE
     @Volatile private var appContext: Context? = null
 
+    private fun runOnMain(block: () -> Unit) {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            runCatching(block)
+        } else {
+            main.post { runCatching(block) }
+        }
+    }
+
     fun ensure(context: Context) {
         val app = context.applicationContext
         appContext = app
-        if (engine != null) return
-        synchronized(this) {
-            if (engine != null) return
+        if (engine != null || initializing) return
+        runOnMain {
+            if (engine != null || initializing) return@runOnMain
+            initializing = true
             try {
                 engine = TextToSpeech(app) { status ->
-                    ready = status == TextToSpeech.SUCCESS
-                    if (ready) {
-                        val preset = app.cuteVoicePreset
-                        applyPreset(preset)
-                        val queued = pendingText
-                        pendingText = null
-                        if (!queued.isNullOrBlank()) speakLocalNow(queued, pendingPreset, flush = true)
+                    runOnMain {
+                        initializing = false
+                        ready = status == TextToSpeech.SUCCESS
+                        if (ready) {
+                            val preset = app.cuteVoicePreset
+                            applyPreset(preset)
+                            val queued = pendingText
+                            pendingText = null
+                            if (!queued.isNullOrBlank()) speakLocalNow(queued, pendingPreset, flush = true)
+                        }
                     }
                 }
-            } catch (_: RuntimeException) {
+            } catch (_: Throwable) {
+                initializing = false
                 engine = null
                 ready = false
             }
@@ -50,7 +67,7 @@ internal object PipVoiceOutput {
         try {
             tts.setPitch(preset.pitch)
             tts.setSpeechRate(preset.rate)
-        } catch (_: RuntimeException) {
+        } catch (_: Throwable) {
         }
     }
 
@@ -59,30 +76,42 @@ internal object PipVoiceOutput {
         raw: String,
         flush: Boolean = true,
         forceLocal: Boolean = false,
-        maxChars: Int = MAX_SPOKEN_CHARS
+        maxChars: Int = MAX_SPOKEN_CHARS,
+        onStatus: ((String) -> Unit)? = null
     ) {
-        if (!context.speakAloud) return
+        val app = context.applicationContext
+        if (!app.speakAloud) {
+            onStatus?.let { cb -> runOnMain { cb(app.getString(R.string.voice_status_muted)) } }
+            return
+        }
         val text = raw.replace(Regex("\\s+"), " ").trim().take(maxChars)
         if (text.isEmpty()) return
-        val preset = context.cuteVoicePreset
-        if (!forceLocal && GeminiVoice.canUse(context)) {
+        val preset = app.cuteVoicePreset
+        if (!forceLocal && GeminiVoice.canUse(app)) {
             if (flush) stopLocal()
-            GeminiVoice.speak(context, text) {
-                speakLocal(context, text, preset, flush = true)
+            GeminiVoice.speak(app, text, onStatus = onStatus) {
+                speakLocal(app, text, preset, flush = true)
             }
             return
         }
-        speakLocal(context, text, preset, flush)
+        if (onStatus != null && !forceLocal) {
+            val msg = if (!app.useGeminiTts) app.getString(R.string.voice_status_local_only)
+            else app.getString(R.string.voice_status_no_key)
+            runOnMain { onStatus(msg) }
+        }
+        speakLocal(app, text, preset, flush)
     }
 
     private fun speakLocal(context: Context, text: String, preset: CuteVoicePreset, flush: Boolean) {
-        ensure(context)
-        if (!ready) {
-            pendingText = text
-            pendingPreset = preset
-            return
+        runOnMain {
+            ensure(context)
+            if (!ready) {
+                pendingText = text
+                pendingPreset = preset
+                return@runOnMain
+            }
+            speakLocalNow(text, preset, flush)
         }
-        speakLocalNow(text, preset, flush)
     }
 
     private fun speakLocalNow(text: String, preset: CuteVoicePreset, flush: Boolean) {
@@ -97,7 +126,7 @@ internal object PipVoiceOutput {
             applyPreset(preset)
             val mode = if (flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
             tts.speak(text, mode, null, "pip_${System.nanoTime()}")
-        } catch (_: RuntimeException) {
+        } catch (_: Throwable) {
         }
     }
 
@@ -117,15 +146,17 @@ internal object PipVoiceOutput {
                 score
             }
             if (best != null) tts.voice = best
-        } catch (_: RuntimeException) {
+        } catch (_: Throwable) {
         }
     }
 
     private fun stopLocal() {
         pendingText = null
-        try {
-            engine?.stop()
-        } catch (_: RuntimeException) {
+        runOnMain {
+            try {
+                engine?.stop()
+            } catch (_: Throwable) {
+            }
         }
     }
 
@@ -136,12 +167,13 @@ internal object PipVoiceOutput {
 
     fun shutdown() {
         stop()
-        synchronized(this) {
+        runOnMain {
             try {
                 engine?.shutdown()
-            } catch (_: RuntimeException) {
+            } catch (_: Throwable) {
             }
             engine = null
+            initializing = false
             ready = false
         }
     }

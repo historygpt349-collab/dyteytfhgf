@@ -45,6 +45,7 @@
     </queries>
 
     <application
+        android:name=".FluffyApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/backup_rules"
         android:fullBackupContent="false"
