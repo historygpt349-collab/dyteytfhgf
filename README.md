@@ -39,18 +39,18 @@ Complete 9-step video walkthrough with the real **Fluffy Pilot** mascot and buil
 <div align="center">
 
 <a href="docs/media/fluffy-pilot-setup-v1.1.mp4">
-  <img src="docs/wallpapers/fluffy-pilot-blood-dark-2027.png" alt="Watch Fluffy Pilot v1.1 Setup Video" width="86%"/>
+  <img src="docs/media/fluffy-pilot-setup-preview.gif" alt="Fluffy Pilot v1.1 Real Setup Video Preview (auto-playing)" width="300"/>
 </a>
 
-<br/>
+<br/><br/>
 
 <a href="docs/media/fluffy-pilot-setup-v1.1.mp4">
-  <img src="https://img.shields.io/badge/%E2%96%B6%20WATCH%20SETUP%20VIDEO-720p%20MP4%20%C2%B7%2002%3A07%20%C2%B7%202.07%20MB-ff002b?style=for-the-badge&labelColor=050001" alt="Watch Setup Video"/>
+  <img src="https://img.shields.io/badge/%E2%96%B6%20FULL%20SETUP%20VIDEO%20WITH%20SOUND-540%C3%97960%20MP4%20%C2%B7%2002%3A07%20%C2%B7%202.07%20MB-ff002b?style=for-the-badge&labelColor=050001" alt="Watch Full Setup Video with Sound"/>
 </a>
 
 </div>
 
-> Also built directly inside the app under **Settings › Check the setup video**.
+> **Inline playback note:** The animated preview above plays automatically while scrolling on GitHub. For a **native Play-button player with sound** inside this same page (GitHub strips relative `<video>` tags), open **Edit README** on GitHub and drag-and-drop `docs/media/fluffy-pilot-setup-v1.1.mp4` once so GitHub converts it into an embedded player. Also built inside the app under **Settings › Check the setup video**.
 
 <img src="docs/assets/blood-divider.svg" alt="blood divider" width="100%"/>
 
@@ -116,12 +116,12 @@ Complete 9-step video walkthrough with the real **Fluffy Pilot** mascot and buil
 
 ## 📦 Automated v1.1 Release (GitHub Actions)
 
-1. Open **Actions** → **Release Fluffy Pilot APK** → **Run workflow** (tag `v1.1`).
-2. Or push tag `v1.1`:
+1. Push to **`main`** / **`master`** — the workflow triggers automatically and builds **`FluffyPilot-v1.1.apk`**.
+2. Or open **Actions** → **Release Fluffy Pilot APK** → **Run workflow** (tag `v1.1`), or push tag `v1.1`:
    ```bash
    git tag v1.1 && git push origin v1.1
    ```
-The workflow builds **`FluffyPilot-v1.1.apk`**, computes **`SHA256SUMS.txt`**, attaches **`FluffyPilot-Setup-Video-v1.1.mp4`** & both **2027 wallpapers**, and publishes **`v1.1`** straight to **Releases**.
+The workflow builds **`FluffyPilot-v1.1.apk`** (JDK 21 + Android 37 SDK), uploads it to **Actions Artifacts**, computes **`SHA256SUMS.txt`**, attaches **`FluffyPilot-Setup-Video-v1.1.mp4`** & both **2027 wallpapers**, and publishes **`v1.1`** straight to **Releases**.
 
 ---
 

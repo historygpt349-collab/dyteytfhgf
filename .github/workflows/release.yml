@@ -2,6 +2,9 @@ name: Release Fluffy Pilot APK
 
 on:
   push:
+    branches:
+      - main
+      - master
     tags:
       - 'v*'
   workflow_dispatch:
@@ -14,25 +17,42 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21 (Required for Gradle 9.3.1 / AGP 9.1.1)
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
 
-      - name: Ensure signing keystore exists
+      - name: Install Android 37 SDK & accept licenses
         run: |
-          if [ ! -f debug.keystore ]; then
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager --install "platforms;android-37.0" "build-tools;37.0.0" || \
+            sdkmanager --install "platforms;android-37" "build-tools;37.0.0" || \
+            sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
+          ls -la "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
+
+      - name: Restore debug signing keystore
+        run: |
+          if [ -f debug.keystore.base64 ]; then
+            tr -d '\r\n' < debug.keystore.base64 | base64 -d > debug.keystore
+          elif [ ! -f debug.keystore ]; then
             keytool -genkeypair -v \
               -keystore debug.keystore \
               -storepass android \
@@ -41,17 +61,29 @@ jobs:
               -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=FluffyPilot,O=PHONK FX,C=IN"
           fi
+          ls -lh debug.keystore
 
-      - name: Build Fluffy Pilot v1.1 APK
+      - name: Resolve release tag
+        id: meta
+        run: |
+          if [ -n "${{ github.event.inputs.tag }}" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TAG="${{ github.ref_name }}"
+          else
+            TAG="v1.1"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Using release tag: $TAG"
+
+      - name: Build Fluffy Pilot APK
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon
+          ./gradlew :app:assembleDebug --no-daemon --no-configuration-cache --stacktrace
 
       - name: Collect release artifacts & SHA-256
-        id: prep
         run: |
-          TAG="${{ github.event.inputs.tag || github.ref_name }}"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          TAG="${{ steps.meta.outputs.tag }}"
           mkdir -p release-assets
           cp app/build/outputs/apk/debug/app-debug.apk "release-assets/FluffyPilot-${TAG}.apk"
           if [ -f docs/media/fluffy-pilot-setup-v1.1.mp4 ]; then
@@ -61,14 +93,23 @@ jobs:
           (cd release-assets && sha256sum * > SHA256SUMS.txt)
           ls -lh release-assets/
 
+      - name: Upload APK Artifact to Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: FluffyPilot-${{ steps.meta.outputs.tag }}-APK
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.prep.outputs.tag }}
-          name: "Fluffy Pilot ${{ steps.prep.outputs.tag }} — New Year 2027 Blood-Dark Edition"
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "Fluffy Pilot ${{ steps.meta.outputs.tag }} — New Year 2027 Blood-Dark Edition"
           body_path: RELEASE_NOTES_v1.1.md
           draft: false
           prerelease: false
+          make_latest: true
           files: |
             release-assets/FluffyPilot-*.apk
             release-assets/FluffyPilot-Setup-Video-*.mp4
