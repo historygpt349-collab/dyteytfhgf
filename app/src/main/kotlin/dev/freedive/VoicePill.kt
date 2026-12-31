@@ -49,7 +49,7 @@ internal fun TextView.pillText(palette: PillColors? = null) {
     val density = resources.displayMetrics.density
     isSingleLine = true
     textSize = 14f
-    typeface = Typeface.create(resources.getFont(R.font.pip_sans), 570, false)
+    typeface = compatWeightFont(resources.getFont(R.font.pip_sans), 570)
     setTextColor(palette?.text ?: 0xFFFCFAF7.toInt())
     setHintTextColor(palette?.hint ?: context.getColor(R.color.pip_night_muted))
     gravity = Gravity.CENTER_VERTICAL or Gravity.START

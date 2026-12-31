@@ -52,6 +52,9 @@ class ControlActivity : Activity() {
         home.render()
         refresh()
     }
+    private val onUpdateChanged: () -> Unit = {
+        if (::home.isInitialized) home.refreshUpdateBanner()
+    }
     private val launch = Runnable {
         if (!review.isVisible && (!quickNavigation || !status.fullyReadable())) {
             review.isVisible = pendingLaunch != null
@@ -114,6 +117,7 @@ class ControlActivity : Activity() {
             }
             val composer = composer()
             setContentView(home.layout(setup, toggle, summary, composer, status, review))
+            AppUpdater.maybeAutoCheck(this@ControlActivity)
         }
     }
 
@@ -392,6 +396,8 @@ class ControlActivity : Activity() {
         if (!::status.isInitialized) return
         if (dark != pipDark) return recreate()
         ChatTasks.observe(updateChat)
+        AppUpdater.observe(onUpdateChanged)
+        home.refreshUpdateBanner()
         updateChat()
     }
 
@@ -408,6 +414,7 @@ class ControlActivity : Activity() {
         listenWhenFocused = false
         if (::status.isInitialized) {
             ChatTasks.remove(updateChat)
+            AppUpdater.removeObserver(onUpdateChanged)
             home.pause()
             cancel(null)
         }

@@ -167,13 +167,15 @@ internal object SystemActions {
         val pm = context.packageManager
         val waPkg = listOf("com.whatsapp", "com.whatsapp.w4b").firstOrNull { pkg ->
             try {
-                pm.getPackageInfo(pkg, PackageManager.PackageInfoFlags.of(0))
-                true
-            } catch (_: Exception) {
-                runCatching {
+                if (android.os.Build.VERSION.SDK_INT >= 33) {
+                    pm.getPackageInfo(pkg, PackageManager.PackageInfoFlags.of(0))
+                } else {
                     @Suppress("DEPRECATION")
                     pm.getPackageInfo(pkg, 0)
-                }.isSuccess
+                }
+                true
+            } catch (_: Exception) {
+                false
             }
         }
         return try {

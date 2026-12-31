@@ -1,0 +1,57 @@
+<resources>
+    <item type="id" name="update_row" />
+    <item type="id" name="update_repo_row" />
+    <item type="id" name="update_auto_toggle" />
+    <item type="id" name="update_banner" />
+    <item type="id" name="update_banner_btn" />
+    <item type="id" name="update_banner_dismiss" />
+    <item type="id" name="quick_strip" />
+
+    <!-- GitHub Auto-Updater -->
+    <string name="update_section">Updates &amp; version</string>
+    <string name="update_title">Check for updates</string>
+    <string name="update_current">Current version v%1$s · Tap to check GitHub</string>
+    <string name="update_repo_title">GitHub release repo</string>
+    <string name="update_repo_unset">Tap to add owner/repo (e.g. PHONKFX/FluffyPilot)</string>
+    <string name="update_repo_set">Watching %1$s</string>
+    <string name="update_repo_dialog_title">GitHub Releases Repo</string>
+    <string name="update_repo_dialog_hint">Enter owner/repo or paste your GitHub repo URL. Fluffy Pilot checks releases/latest automatically.</string>
+    <string name="update_repo_placeholder">owner/repo</string>
+    <string name="update_repo_saved">Auto-update repo saved: %1$s</string>
+    <string name="update_repo_invalid">Enter a valid GitHub repo like PHONKFX/FluffyPilot</string>
+    <string name="update_repo_cleared">Auto-update repo cleared.</string>
+    <string name="update_auto_title">Auto-check GitHub releases</string>
+    <string name="update_auto_detail">Checks quietly when Fluffy Pilot opens and shows an update button if a newer APK is live.</string>
+    <string name="update_checking">Checking GitHub Releases…</string>
+    <string name="update_up_to_date">You are on the latest version (v%1$s)!</string>
+    <string name="update_available_title">Update available: %1$s</string>
+    <string name="update_available_detail">Current v%1$s · New %2$s (%3$s)</string>
+    <string name="update_banner_title">New Update %1$s Ready!</string>
+    <string name="update_banner_body">Tap to download &amp; install directly from GitHub (%1$s).</string>
+    <string name="update_download_install">Download &amp; Update</string>
+    <string name="update_downloading">Downloading %1$s… %2$d%% (%3$s)</string>
+    <string name="update_verifying">Verifying APK integrity &amp; SHA-256…</string>
+    <string name="update_install_permission">Allow “Install unknown apps” for Fluffy Pilot, then tap Download &amp; Update again.</string>
+    <string name="update_bad_apk">Download failed integrity check (not a valid APK). Please retry.</string>
+    <string name="update_sha_mismatch">SHA-256 mismatch! Download cancelled for safety.</string>
+    <string name="update_no_apk_asset">Release %1$s has no .apk asset attached yet.</string>
+    <string name="update_check_failed">Could not reach GitHub: %1$s</string>
+    <string name="update_open_release">Open Release</string>
+    <string name="update_later">Later</string>
+    <string name="update_skip">Skip</string>
+    <string name="update_save">Save</string>
+    <string name="update_clear">Clear</string>
+    <string name="update_installing">Opening Android installer…</string>
+
+    <!-- Quick Smart Actions Bar -->
+    <string name="qa_selfie">Selfie</string>
+    <string name="qa_torch">Torch</string>
+    <string name="qa_mute">Mute</string>
+    <string name="qa_wifi">Wi-Fi</string>
+    <string name="qa_battery">Battery</string>
+    <string name="qa_video">Setup</string>
+    <string name="qa_update">Update</string>
+    <string name="qa_battery_reply">Battery %1$d%% · %2$s</string>
+    <string name="qa_charging">Charging</string>
+    <string name="qa_discharging">On battery</string>
+</resources>

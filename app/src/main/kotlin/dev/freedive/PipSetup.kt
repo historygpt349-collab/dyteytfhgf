@@ -78,7 +78,7 @@ class PipSetup : PipSettingsPage() {
         val root = column().apply {
             setBackgroundColor(ink)
             setOnApplyWindowInsetsListener { view, insets ->
-                val safe = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                val safe = compatBarInsets(insets, includeIme = false)
                 view.setPadding(safe.left, safe.top, safe.right, safe.bottom)
                 insets
             }

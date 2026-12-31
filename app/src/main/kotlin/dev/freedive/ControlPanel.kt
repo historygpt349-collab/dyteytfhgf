@@ -60,7 +60,7 @@ internal class ControlPanel(
     private val root = object : LinearLayout(service) {
         override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
             super.onWindowFocusChanged(hasWindowFocus)
-            if (hasWindowFocus && editing) windowInsetsController?.show(WindowInsets.Type.ime())
+            if (hasWindowFocus && editing) compatShowIme()
         }
 
         override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -367,11 +367,10 @@ internal class ControlPanel(
             }
         }
         root.setOnApplyWindowInsetsListener { _, insets ->
-            val ime = WindowInsets.Type.ime()
-            val visible = insets.isVisible(ime)
+            val visible = compatImeVisible(insets)
             if (active && editing && keyboardShown && !visible) keyboard(false)
             keyboardShown = editing && visible
-            if (active && keyboardShown && insets.getInsets(ime).bottom > 0) fitAboveKeyboard()
+            if (active && keyboardShown && compatImeBottom(insets) > 0) fitAboveKeyboard()
             insets
         }
         entry.speak.isEnabled = false
@@ -498,8 +497,7 @@ internal class ControlPanel(
 
     // Move the prompt once, with a small gap above the keyboard.
     private fun fitAboveKeyboard() {
-        val metrics = manager.currentWindowMetrics
-        val top = metrics.bounds.bottom - metrics.windowInsets.getInsets(WindowInsets.Type.ime()).bottom
+        val top = manager.compatBounds().bottom - manager.compatImeWindowBottom()
         val space = (top - service.area.top - ui.dp(8)).coerceAtLeast(service.size)
         val limit = minOf(space, service.area.height())
         if (availableHeight == limit) return
@@ -510,7 +508,7 @@ internal class ControlPanel(
     private fun keyboard(open: Boolean) {
         if (open && voicePill.isVisible) stopVoice()
         if (editing == open) {
-            if (open) input.windowInsetsController?.show(WindowInsets.Type.ime())
+            if (open) input.compatShowIme()
             return
         }
         editing = open
@@ -522,7 +520,7 @@ internal class ControlPanel(
             position.flags = position.flags and LayoutParams.FLAG_NOT_FOCUSABLE.inv()
             manager.updateViewLayout(root, position)
             input.requestFocus()
-            if (input.hasWindowFocus()) input.windowInsetsController?.show(WindowInsets.Type.ime())
+            if (input.hasWindowFocus()) input.compatShowIme()
         } else {
             ime.hideSoftInputFromWindow(input.windowToken, 0)
             root.requestFocus()

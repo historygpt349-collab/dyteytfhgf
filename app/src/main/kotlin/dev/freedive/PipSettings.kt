@@ -80,6 +80,9 @@ class PipSettings : PipSettingsPage() {
     private lateinit var voiceStyle: Button
     private lateinit var rootToggle: Button
     private lateinit var cameraPerm: Button
+    private lateinit var updateBtn: Button
+    private lateinit var updateRepoBtn: Button
+    private lateinit var updateAuto: CompoundButton
     private var refreshing = false
     private var micBlocked = false
     private var displayedModel: ModelSession? = null
@@ -199,12 +202,63 @@ class PipSettings : PipSettingsPage() {
             classic = preference(R.id.pip_classic) { classicPlanner = it }.apply {
                 text = itemText(R.string.pip_classic, getString(R.string.pip_classic_detail))
             }
+            updateBtn = option(R.string.update_title, R.string.update_current,
+                R.drawable.chat_star, R.drawable.model_next, R.id.update_row).apply {
+                setOnClickListener {
+                    val existing = AppUpdater.latestUpdate
+                    if (existing != null) {
+                        AppUpdater.showUpdateDialog(this@PipSettings, existing)
+                    } else if (AppUpdater.getRepo(this@PipSettings).isEmpty()) {
+                        AppUpdater.showRepoDialog(this@PipSettings) { refresh() }
+                    } else {
+                        text = itemText(R.string.update_title, getString(R.string.update_checking))
+                        AppUpdater.checkForUpdate(this@PipSettings, manual = true) { rel, err ->
+                            if (isFinishing || isDestroyed) return@checkForUpdate
+                            when {
+                                rel != null -> {
+                                    refresh()
+                                    AppUpdater.showUpdateDialog(this@PipSettings, rel)
+                                }
+                                err != null -> {
+                                    refresh()
+                                    Toast.makeText(
+                                        this@PipSettings,
+                                        getString(R.string.update_check_failed, err),
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                                else -> {
+                                    refresh()
+                                    Toast.makeText(
+                                        this@PipSettings,
+                                        getString(R.string.update_up_to_date, BuildConfig.VERSION_NAME),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            updateRepoBtn = option(R.string.update_repo_title, R.string.update_repo_unset,
+                R.drawable.model_server, R.drawable.model_next, R.id.update_repo_row).apply {
+                setOnClickListener { AppUpdater.showRepoDialog(this@PipSettings) { refresh() } }
+            }
+            updateAuto = preference(R.id.update_auto_toggle) {
+                AppUpdater.setAutoCheckEnabled(this@PipSettings, it)
+            }.apply {
+                text = itemText(R.string.update_auto_title, getString(R.string.update_auto_detail))
+            }
             setContentView(page {
                 header(R.string.pip_settings) { finish() }
                 line(option(R.string.check_setup_video, R.string.check_setup_video_detail,
                     R.drawable.video_play, R.drawable.model_next, R.id.setup_video_button).apply {
                     setOnClickListener { startActivity(Intent(context, SetupVideoActivity::class.java)) }
                 }, 16)
+                section(R.string.update_section)
+                line(updateBtn, 10)
+                line(updateRepoBtn)
+                line(updateAuto)
                 val appearances = listOf(R.string.pip_auto_theme, R.string.pip_light_mode, R.string.pip_dark_mode)
                 line(option(R.string.pip_appearance, appearances[pipOptions.getInt("appearance", 0)],
                     R.drawable.pip_settings, R.drawable.model_next).apply {
@@ -214,7 +268,7 @@ class PipSettings : PipSettingsPage() {
                             recreate()
                         }
                     }
-                }, 10)
+                }, 14)
                 section(R.string.voice_section_title)
                 line(voiceStyle, 10)
                 line(geminiTts)
@@ -346,6 +400,22 @@ class PipSettings : PipSettingsPage() {
         geminiTts.isChecked = useGeminiTts
         voiceStyle.text = itemText(R.string.voice_style_title, getString(cuteVoicePreset.titleRes))
         rootToggle.text = itemText(R.string.access_mode_title, RootBridge.modeLabel(this@PipSettings))
+        val pendingRel = AppUpdater.latestUpdate
+        val repo = AppUpdater.getRepo(this@PipSettings)
+        updateBtn.text = if (pendingRel != null) {
+            itemText(
+                getString(R.string.update_available_title, pendingRel.tag),
+                getString(R.string.update_available_detail, BuildConfig.VERSION_NAME, pendingRel.tag, "APK")
+            )
+        } else {
+            itemText(R.string.update_title, getString(R.string.update_current, BuildConfig.VERSION_NAME))
+        }
+        updateRepoBtn.text = itemText(
+            R.string.update_repo_title,
+            if (repo.isEmpty()) getString(R.string.update_repo_unset)
+            else getString(R.string.update_repo_set, repo)
+        )
+        updateAuto.isChecked = AppUpdater.isAutoCheckEnabled(this@PipSettings)
         cameraPerm.text = itemText(R.string.camera_perm_title, getString(
             if (hasCamera()) R.string.camera_perm_on else R.string.camera_perm_hint
         ))

@@ -14,10 +14,10 @@ android {
 
   defaultConfig {
     applicationId = "com.aistudio.freedive.control"
-    minSdk = 31
+    minSdk = 26
     targetSdk = 37
-    versionCode = 13
-    versionName = "1.1"
+    versionCode = 14
+    versionName = "1.2"
 
     buildConfigField("String", "FLAVOR", "\"control\"")
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

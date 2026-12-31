@@ -101,11 +101,7 @@ class ControlService : AccessibilityService() {
     internal var area = Rect()
         private set
 
-    private fun safeArea() = manager.currentWindowMetrics.let { metrics ->
-        val bars = metrics.windowInsets.getInsetsIgnoringVisibility(
-            WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-        metrics.bounds.apply { inset(bars) }
-    }
+    private fun safeArea() = manager.compatSafeArea()
 
     // Raw touch and node coordinates start at the physical left edge.
     internal val horizontalGravity = Gravity.getAbsoluteGravity(Gravity.START, View.LAYOUT_DIRECTION_LTR)
@@ -622,7 +618,7 @@ class ControlService : AccessibilityService() {
 
     internal fun keyboardVisible(onFailure: Boolean = true): Boolean = try {
         // The IME window can still cover controls during its exit animation.
-        background == null && manager.currentWindowMetrics.windowInsets.isVisible(WindowInsets.Type.ime()) || withWindows { windows ->
+        background == null && manager.compatImeWindowVisible() || withWindows { windows ->
             windows.any {
                 it.displayId == workDisplay && it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD
             }

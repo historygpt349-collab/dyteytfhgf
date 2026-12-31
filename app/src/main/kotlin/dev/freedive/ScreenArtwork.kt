@@ -24,7 +24,7 @@ internal class ScreenArtwork(context: Context) : FrameLayout(context) {
     private val iris = context.getColor(R.color.pip_night_accent)
     private val note = TextView(context).apply {
         setTextColor(Color.rgb(252, 250, 247))
-        typeface = Typeface.create(resources.getFont(R.font.pip_sans), 540, false)
+        typeface = compatWeightFont(resources.getFont(R.font.pip_sans), 540)
         textSize = 15f
         setPadding(dp(12), dp(8), dp(12), dp(8))
         background = GradientDrawable().apply {

@@ -18,7 +18,12 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.Window
 import android.view.WindowInsets
 import android.widget.Button
+import android.content.IntentFilter
+import android.graphics.drawable.GradientDrawable
+import android.os.BatteryManager
+import android.view.HapticFeedbackConstants
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -64,6 +69,11 @@ internal class ChatHome(
     private val expanded = mutableSetOf<Long>()
     private lateinit var portrait: PipPortrait
     private lateinit var handle: ImageButton
+    private lateinit var updateDot: View
+    private lateinit var updateBanner: LinearLayout
+    private lateinit var updateBannerTitle: TextView
+    private lateinit var updateBannerBody: TextView
+    private lateinit var quickStrip: HorizontalScrollView
     private var drawer: Dialog? = null
     private var empty = true
     private var typing = false
@@ -111,11 +121,58 @@ internal class ChatHome(
                     isVisible = false
                 }
                 addView(handle)
-                addView(iconButton(R.drawable.pip_settings, R.string.pip_settings, ink).apply {
-                    id = R.id.pip_settings
-                    setOnClickListener { host.startActivity(Intent(host, PipSettings::class.java)) }
+                val settingsFrame = FrameLayout(host).apply {
+                    addView(iconButton(R.drawable.pip_settings, R.string.pip_settings, ink).apply {
+                        id = R.id.pip_settings
+                        setOnClickListener { host.startActivity(Intent(host, PipSettings::class.java)) }
+                    })
+                    updateDot = View(host).apply {
+                        background = GradientDrawable().apply {
+                            shape = GradientDrawable.OVAL
+                            setColor(0xFFFF002B.toInt())
+                            setStroke(dp(1), ink)
+                        }
+                        visibility = View.GONE
+                    }
+                    addView(updateDot, FrameLayout.LayoutParams(dp(10), dp(10), Gravity.TOP or Gravity.END).apply {
+                        topMargin = dp(8)
+                        marginEnd = dp(8)
+                    })
+                }
+                addView(settingsFrame)
+            }
+            updateBannerTitle = label(size = 14, color = primaryText).apply { typeface = strong }
+            updateBannerBody = label(size = 12, color = muted)
+            updateBanner = LinearLayout(host).apply {
+                id = R.id.update_banner
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(14), dp(10), dp(10), dp(10))
+                background = glassCard(host, dark, 22)
+                visibility = View.GONE
+                addView(column().apply {
+                    addView(updateBannerTitle)
+                    addView(updateBannerBody)
+                }, stretch())
+                addView(button(R.string.update_download_install, R.id.update_banner_btn, mint).apply {
+                    textSize = 12f
+                    minHeight = dp(48)
+                    setPadding(dp(12), dp(8), dp(12), dp(8))
+                    setTextColor(if (dark) ink else Color.WHITE)
+                    background = glassPill(host, mint, dark, 20)
+                    attachGlassPress()
+                    setOnClickListener {
+                        AppUpdater.latestUpdate?.let { rel -> AppUpdater.showUpdateDialog(host, rel) }
+                    }
+                })
+                addView(iconButton(R.drawable.answer_close, R.string.update_later, Color.TRANSPARENT, muted).apply {
+                    id = R.id.update_banner_dismiss
+                    setOnClickListener {
+                        AppUpdater.latestUpdate?.let { rel -> AppUpdater.skipTag(host, rel.tag) }
+                        refreshUpdateBanner()
+                    }
                 })
             }
+            quickStrip = buildQuickStrip()
             portrait = PipPortrait(host, scene = false)
             intro.apply {
                 gravity = Gravity.CENTER
@@ -164,15 +221,16 @@ internal class ChatHome(
                 setPadding(margin, dp(6), margin, dp(1))
                 post { requestApplyInsets() }
                 line(header, 0)
+                line(updateBanner, 6)
                 addView(scroll, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
                 addView(closeDisplay, fit().apply { gravity = Gravity.CENTER_HORIZONTAL })
-                line(modes, 2)
+                line(quickStrip, 4)
+                line(modes, 6)
                 line(compose, 10)
                 line(summary, 1)
                 setOnApplyWindowInsetsListener { view, insets ->
-                    val bars = insets.getInsets(WindowInsets.Type.systemBars() or
-                        WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
-                    val ime = insets.isVisible(WindowInsets.Type.ime())
+                    val bars = compatBarInsets(insets, includeIme = true)
+                    val ime = compatImeVisible(insets)
                     view.setPadding(bars.left + margin, bars.top + dp(6), bars.right + margin,
                         bars.bottom + if (ime) dp(8) else dp(1))
                     if (typing != ime) {
@@ -180,9 +238,10 @@ internal class ChatHome(
                         closeDisplay.isVisible = !ime && host.hasPipPreview
                         if (nearEnd()) view.post(latest)
                     }
-                    val height = host.windowManager.currentWindowMetrics.bounds.height() - bars.top - bars.bottom
+                    val height = host.windowManager.compatBounds().height() - bars.top - bars.bottom
                     header.isVisible = height >= dp(230)
                     summary.isVisible = !ime
+                    quickStrip.isVisible = !ime && height >= dp(360)
                     modes.isVisible = height >= dp(280)
                     portrait.isVisible = !ime && !compactHeight
                     toggle.isVisible = !ime
@@ -234,6 +293,113 @@ internal class ChatHome(
                 ChatMode.WATCH -> R.drawable.pip_done
                 ChatMode.BACKGROUND -> R.drawable.pip_working
             })
+        }
+        refreshUpdateBanner()
+    }
+
+    fun refreshUpdateBanner() {
+        if (!::updateBanner.isInitialized) return
+        val rel = AppUpdater.latestUpdate
+        updateDot.isVisible = rel != null
+        updateBanner.isVisible = rel != null && !typing
+        if (rel != null) {
+            updateBannerTitle.text = host.getString(R.string.update_banner_title, rel.tag)
+            updateBannerBody.text = host.getString(R.string.update_banner_body, rel.apkName.ifBlank { "APK" })
+        }
+    }
+
+    private fun buildQuickStrip(): HorizontalScrollView = with(ui) {
+        val row = LinearLayout(host).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(2), dp(2), dp(2), dp(2))
+        }
+        var torchOn = false
+        fun chip(labelRes: Int, iconRes: Int, onClick: () -> Unit): Button = button(labelRes, color = card).apply {
+            textSize = 12.5f
+            minHeight = dp(48)
+            isSingleLine = true
+            setTextColor(primaryText)
+            setPadding(dp(12), dp(8), dp(14), dp(8))
+            compoundDrawablePadding = dp(5)
+            val glyph = icon(iconRes, mint).apply { setBounds(0, 0, dp(16), dp(16)) }
+            setCompoundDrawablesRelative(glyph, null, null, null)
+            background = glassCard(host, dark, 24)
+            attachGlassPress(0.94f)
+            setOnClickListener {
+                performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                onClick()
+            }
+        }
+        val chips = listOf(
+            chip(R.string.qa_selfie, R.drawable.camera_flip) {
+                SystemActions.tryExecuteFast(host, "front camera selfie")
+            },
+            chip(R.string.qa_torch, R.drawable.chat_star) {
+                torchOn = !torchOn
+                SystemActions.tryExecuteFast(host, if (torchOn) "torch on" else "torch off")
+            },
+            chip(R.string.qa_mute, R.drawable.pip_mic) {
+                SystemActions.tryExecuteFast(host, "mute")
+            },
+            chip(R.string.qa_wifi, R.drawable.model_server) {
+                SystemActions.tryExecuteFast(host, "wifi on")
+            },
+            chip(R.string.qa_battery, R.drawable.model_device) {
+                val intent = host.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                val level = intent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+                val scale = intent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+                val pct = if (level >= 0 && scale > 0) (level * 100) / scale else 0
+                val status = intent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+                val charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
+                val msg = host.getString(
+                    R.string.qa_battery_reply,
+                    pct,
+                    host.getString(if (charging) R.string.qa_charging else R.string.qa_discharging)
+                )
+                android.widget.Toast.makeText(host, msg, android.widget.Toast.LENGTH_SHORT).show()
+                PipVoiceOutput.speak(host, msg)
+            },
+            chip(R.string.qa_video, R.drawable.video_play) {
+                host.startActivity(Intent(host, SetupVideoActivity::class.java))
+            },
+            chip(R.string.qa_update, R.drawable.model_next) {
+                val rel = AppUpdater.latestUpdate
+                when {
+                    rel != null -> AppUpdater.showUpdateDialog(host, rel)
+                    AppUpdater.getRepo(host).isEmpty() -> AppUpdater.showRepoDialog(host) { refreshUpdateBanner() }
+                    else -> {
+                        android.widget.Toast.makeText(host, R.string.update_checking, android.widget.Toast.LENGTH_SHORT).show()
+                        AppUpdater.checkForUpdate(host, manual = true) { found, err ->
+                            refreshUpdateBanner()
+                            when {
+                                found != null -> AppUpdater.showUpdateDialog(host, found)
+                                err != null -> android.widget.Toast.makeText(
+                                    host,
+                                    host.getString(R.string.update_check_failed, err),
+                                    android.widget.Toast.LENGTH_LONG
+                                ).show()
+                                else -> android.widget.Toast.makeText(
+                                    host,
+                                    host.getString(R.string.update_up_to_date, BuildConfig.VERSION_NAME),
+                                    android.widget.Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
+                    }
+                }
+            }
+        )
+        chips.forEachIndexed { i, v ->
+            row.addView(v, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
+                if (i > 0) marginStart = dp(8)
+            })
+        }
+        return HorizontalScrollView(host).apply {
+            id = R.id.quick_strip
+            isHorizontalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(row, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
         }
     }
 

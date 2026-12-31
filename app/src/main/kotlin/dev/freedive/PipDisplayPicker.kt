@@ -186,7 +186,7 @@ internal fun Activity.choosePipDisplay(changed: (PipWorkspace?) -> Unit) {
             }
         }
         dialog.show()
-        dialog.window?.setLayout(minOf(dp(410), windowManager.currentWindowMetrics.bounds.width() - dp(32)),
+        dialog.window?.setLayout(minOf(dp(410), windowManager.compatBounds().width() - dp(32)),
             WRAP_CONTENT)
     }
 }

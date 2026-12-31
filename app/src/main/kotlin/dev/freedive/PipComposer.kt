@@ -58,7 +58,7 @@ internal class PipComposer(
     init {
         followUp = null
         root.viewTreeObserver.addOnWindowFocusChangeListener { focused ->
-            if (focused && editing) input.windowInsetsController?.show(WindowInsets.Type.ime())
+            if (focused && editing) input.compatShowIme()
             update()
         }
         input.doAfterTextChanged {
@@ -90,7 +90,7 @@ internal class PipComposer(
         }
         input.isCursorVisible = true
         input.requestFocus()
-        if (input.hasWindowFocus()) input.windowInsetsController?.show(WindowInsets.Type.ime())
+        if (input.hasWindowFocus()) input.compatShowIme()
     }
 
     fun reset() {

@@ -73,7 +73,7 @@ class GuideActivity : Activity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
-        if (Build.VERSION.SDK_INT < 35) {
+        if (Build.VERSION.SDK_INT in 30..34) {
             @Suppress("DEPRECATION")
             window.setDecorFitsSystemWindows(false)
         }
@@ -193,9 +193,11 @@ private class ScreenGuide(ctx: Context) : VoiceInteractionSession(ctx) {
     override fun onCreateContentView(): View {
         window?.window?.apply {
             setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
-            attributes = attributes.apply {
-                fitInsetsTypes = WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
-                fitInsetsSides = WindowInsets.Side.all()
+            if (Build.VERSION.SDK_INT >= 30) {
+                attributes = attributes.apply {
+                    fitInsetsTypes = WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+                    fitInsetsSides = WindowInsets.Side.all()
+                }
             }
         }
         panel = GuidePanel(ui)

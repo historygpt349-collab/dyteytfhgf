@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (e.g. v1.1)'
+        description: 'Release tag (e.g. v1.2)'
         required: true
-        default: 'v1.1'
+        default: 'v1.2'
 
 permissions:
   contents: write
@@ -71,7 +71,7 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
             TAG="${{ github.ref_name }}"
           else
-            TAG="v1.1"
+            TAG="v1.2"
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "Using release tag: $TAG"
@@ -81,17 +81,45 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleDebug --no-daemon --no-configuration-cache --stacktrace
 
+      - name: Align, verify V1+V2+V3 signatures & package integrity
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          RAW_APK="app/build/outputs/apk/debug/app-debug.apk"
+          mkdir -p release-assets
+          OUT_APK="release-assets/FluffyPilot-${TAG}.apk"
+
+          # Ensure 4-byte/page alignment for extractNativeLibs=false (Android 8-17)
+          ALIGNED_APK="/tmp/fluffy-aligned.apk"
+          "$BT/zipalign" -p -f 4 "$RAW_APK" "$ALIGNED_APK"
+
+          # Re-sign with V1 + V2 + V3 so Android 8-10 and Android 11-17 all parse cleanly
+          "$BT/apksigner" sign \
+            --ks debug.keystore \
+            --ks-pass pass:android \
+            --ks-key-alias androiddebugkey \
+            --key-pass pass:android \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$OUT_APK" \
+            "$ALIGNED_APK"
+          rm -f "$ALIGNED_APK"
+
+          # Fail build immediately if APK cannot parse or fails signature verification
+          "$BT/apksigner" verify --verbose --min-sdk-version 26 --print-certs "$OUT_APK"
+          "$BT/aapt2" dump badging "$OUT_APK" | head -n 15
+
       - name: Collect release artifacts & SHA-256
         run: |
           TAG="${{ steps.meta.outputs.tag }}"
-          mkdir -p release-assets
-          cp app/build/outputs/apk/debug/app-debug.apk "release-assets/FluffyPilot-${TAG}.apk"
           if [ -f docs/media/fluffy-pilot-setup-v1.1.mp4 ]; then
             cp docs/media/fluffy-pilot-setup-v1.1.mp4 "release-assets/FluffyPilot-Setup-Video-${TAG}.mp4"
           fi
           cp docs/wallpapers/*.png release-assets/ 2>/dev/null || true
           (cd release-assets && sha256sum * > SHA256SUMS.txt)
           ls -lh release-assets/
+          cat release-assets/SHA256SUMS.txt
 
       - name: Upload APK Artifact to Actions
         uses: actions/upload-artifact@v4
@@ -105,8 +133,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
-          name: "Fluffy Pilot ${{ steps.meta.outputs.tag }} — New Year 2027 Blood-Dark Edition"
-          body_path: RELEASE_NOTES_v1.1.md
+          name: "Fluffy Pilot ${{ steps.meta.outputs.tag }} — Parse Fix + Auto-Update Edition"
+          body_path: RELEASE_NOTES_v1.2.md
           draft: false
           prerelease: false
           make_latest: true

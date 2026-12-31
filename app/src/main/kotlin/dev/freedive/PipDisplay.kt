@@ -148,6 +148,7 @@ internal class PipDisplay(
         }
         if (covering.isNotEmpty()) {
             // Only ignore passive system windows entirely inside Android's own bar insets.
+            if (android.os.Build.VERSION.SDK_INT < 30) return null
             val metrics = secondary?.maximumWindowMetrics ?: return null
             val inner = Rect(metrics.bounds).apply {
                 inset(metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars()))
@@ -193,7 +194,7 @@ internal class PipDisplay(
         val params = service.layout().apply {
             gravity = Gravity.END or Gravity.BOTTOM
             x = ui.dp(14)
-            y = windows.currentWindowMetrics.bounds.bottom - service.area.bottom + ui.dp(18)
+            y = windows.compatBounds().bottom - service.area.bottom + ui.dp(18)
         }
         try {
             windows.addView(controls, params)

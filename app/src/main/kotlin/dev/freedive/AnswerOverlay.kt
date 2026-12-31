@@ -126,11 +126,13 @@ internal class AnswerOverlay(
             id = if (stopped) R.id.screen_progress else R.id.pip_answer_text
             if (bubble) {
                 textSize = 17f
-                typeface = android.graphics.Typeface.create(ui.font, 520, false)
+                typeface = compatWeightFont(ui.font, 520)
             } else if (draft != null) textSize = 16f
             else if ('\n' !in reply && paint.measureText(reply) <= ui.dp(270)) typeface = ui.strong
             else textSize = 17f
-            breakStrategy = if (draft == null) LineBreaker.BREAK_STRATEGY_BALANCED else LineBreaker.BREAK_STRATEGY_HIGH_QUALITY
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                breakStrategy = if (draft == null) LineBreaker.BREAK_STRATEGY_BALANCED else LineBreaker.BREAK_STRATEGY_HIGH_QUALITY
+            }
             setLineSpacing(ui.dp(3).toFloat(), 1f)
             setPadding(ui.dp(10), 0, ui.dp(10), 0)
             setText(reply)
@@ -222,7 +224,7 @@ internal class AnswerOverlay(
                     typeface = strong
                     text = note.subject
                     setPadding(dp(10), 0, dp(10), 0)
-                    isAccessibilityHeading = true
+                    compatSetHeading()
                 }, 0)
                 line(body)
                 val copy = button(R.string.pip_draft_copy, R.id.pip_draft_copy, ui.surface).apply {
@@ -294,13 +296,15 @@ internal class AnswerOverlay(
         }
 
         private fun safeArea(minWidth: Int, minHeight: Int): InkBox? {
-            val metrics = manager.currentWindowMetrics
-            val area = metrics.bounds
-            val insets = metrics.windowInsets
-            val imeBottom = area.bottom - insets.getInsets(WindowInsets.Type.ime()).bottom
-            area.inset(insets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or
-                WindowInsets.Type.systemGestures() or WindowInsets.Type.displayCutout()))
-            area.bottom = minOf(area.bottom, imeBottom)
+            val area = manager.compatBounds()
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                val metrics = manager.currentWindowMetrics
+                val insets = metrics.windowInsets
+                val imeBottom = area.bottom - insets.getInsets(WindowInsets.Type.ime()).bottom
+                area.inset(insets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or
+                    WindowInsets.Type.systemGestures() or WindowInsets.Type.displayCutout()))
+                area.bottom = minOf(area.bottom, imeBottom)
+            }
             val inset = if (transcript) ui.dp(115) else service.size + ui.dp(14)
             area.top = maxOf(area.top + inset, service.composerBounds?.bottom ?: 0)
             if (area.width() < minWidth || area.height() < minHeight) return null

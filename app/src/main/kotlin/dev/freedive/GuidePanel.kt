@@ -52,7 +52,7 @@ internal class GuidePanel(private val context: Context) {
     private fun button(textId: Int, color: Int = slate, textColor: Int = Color.WHITE) =
         Button(context).apply {
             setText(textId)
-            typeface = Typeface.create(font, 580, false)
+            typeface = compatWeightFont(font, 580)
             textSize = 15f
             isAllCaps = false
             minHeight = dp(48)
@@ -62,7 +62,7 @@ internal class GuidePanel(private val context: Context) {
             setTextColor(textColor)
         }
 
-    private var edges = Insets.NONE
+    private var edges = Rect()
     private var keyboard = 0
     val layer = FrameLayout(context).apply {
         isSaveFromParentEnabled = false
@@ -90,7 +90,7 @@ internal class GuidePanel(private val context: Context) {
         isClickable = true
     }
     val status = TextView(context).apply {
-        typeface = Typeface.create(font, 510, false)
+        typeface = compatWeightFont(font, 510)
         setTextColor(Color.WHITE)
         textSize = 15f
         setPadding(dp(4), dp(8), dp(4), dp(8))
@@ -256,7 +256,7 @@ internal class GuidePanel(private val context: Context) {
                 return@OnPreDrawListener false
             }
             val draw = pendingInk
-            if (draw != null && layer.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) != true) {
+            if (draw != null && !compatImeVisible(layer.rootWindowInsets)) {
                 pendingInk = null
                 draw()
             }
@@ -276,13 +276,13 @@ internal class GuidePanel(private val context: Context) {
                 preferred = Gravity.BOTTOM
                 previousTip = null
                 grip.isPressed = false
-                edges = Insets.NONE
+                edges = Rect()
                 keyboard = 0
             }
         })
         layer.setOnApplyWindowInsetsListener { _, insets ->
-            edges = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-            keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom
+            edges = compatBarInsets(insets, includeIme = false)
+            keyboard = compatImeBottom(insets)
             position(placement)
             insets
         }

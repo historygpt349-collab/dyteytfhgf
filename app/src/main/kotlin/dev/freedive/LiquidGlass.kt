@@ -140,7 +140,7 @@ internal class LiquidBackdropView(context: Context, private val dark: Boolean) :
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         isClickable = false
         isFocusable = false
-        setRenderEffect(RenderEffect.createBlurEffect(68f, 68f, Shader.TileMode.CLAMP))
+        compatApplyBlur(68f)
     }
 
     override fun onAttachedToWindow() {

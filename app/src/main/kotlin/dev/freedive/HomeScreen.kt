@@ -251,8 +251,7 @@ internal class HomeScreen(
         })
         if (Build.VERSION.SDK_INT >= 30) {
             surface.setOnApplyWindowInsetsListener { view, insets ->
-                val bars = insets.getInsets(WindowInsets.Type.systemBars() or
-                    WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
+                val bars = compatBarInsets(insets, includeIme = true)
                 view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
                 insets
             }

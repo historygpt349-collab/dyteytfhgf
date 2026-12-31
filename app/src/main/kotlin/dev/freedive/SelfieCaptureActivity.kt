@@ -83,7 +83,7 @@ class SelfieCaptureActivity : PipSettingsPage() {
         val root = FrameLayout(context).apply {
             setBackgroundColor(ink)
             setOnApplyWindowInsetsListener { view, insets ->
-                val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                val bars = compatBarInsets(insets, includeIme = false)
                 view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
                 insets
             }

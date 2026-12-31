@@ -57,19 +57,10 @@ abstract class PipSettingsPage : Activity() {
 }
 
 internal fun Activity.preparePipWindow() {
-    val appearance = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-        android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-    window.decorView.windowInsetsController?.setSystemBarsAppearance(if (pipDark) 0 else appearance, appearance)
-    window.isNavigationBarContrastEnforced = false
-    if (Build.VERSION.SDK_INT < 35) {
-        @Suppress("DEPRECATION")
-        window.setDecorFitsSystemWindows(false)
-    }
+    window.compatPrepareSystemBars(pipDark)
 }
 
-internal fun Context.feedbackTimeout(duration: Int) = getSystemService(AccessibilityManager::class.java)
-    .getRecommendedTimeoutMillis(duration, AccessibilityManager.FLAG_CONTENT_TEXT or
-        AccessibilityManager.FLAG_CONTENT_CONTROLS).toLong()
+internal fun Context.feedbackTimeout(duration: Int) = compatRecommendedTimeout(duration)
 
 internal const val SEARCH_PREVIEW_MS = 900L
 
@@ -102,7 +93,7 @@ internal class ControlViews(val context: Context) {
     val primaryText = context.getColor(if (!dark) R.color.pip_night else R.color.pip_paper)
     val stroke = context.getColor(if (!dark) R.color.pip_stroke else R.color.pip_night_stroke)
     val font by lazy { context.resources.getFont(R.font.pip_sans) }
-    val strong by lazy { Typeface.create(font, 650, false) }
+    val strong by lazy { compatWeightFont(font, 650) }
     val config = context.resources.configuration
     val compact = config.screenWidthDp < 350 || config.fontScale > 1.25f
     fun pageMargin(width: Int = 540) = maxOf(dp(if (compact) 16 else 22), dp((config.screenWidthDp - width) / 2))
@@ -152,7 +143,7 @@ internal class ControlViews(val context: Context) {
     fun title(id: Int, size: Int = 22) = label(id, size, primaryText).apply {
         typeface = strong
         letterSpacing = if (size >= 24) -0.025f else -0.01f
-        isAccessibilityHeading = true
+        compatSetHeading()
     }
 
     fun button(title: Int, id: Int = View.NO_ID, color: Int = surface) = Button(context).apply {
@@ -263,8 +254,7 @@ internal class ControlViews(val context: Context) {
         isFillViewport = true
         isFocusableInTouchMode = true
         setOnApplyWindowInsetsListener { view, insets ->
-            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or
-                WindowInsets.Type.ime())
+            val bars = compatBarInsets(insets, includeIme = true)
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
